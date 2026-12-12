@@ -2070,8 +2070,9 @@
       ctx.ellipse(cx + i * 18, top + 36, 4.2, 6.5, i * 0.15, 0, PI2);
       ctx.fill();
     }
-    text(ctx, "Splash!", cx + 2, top + 70, 700, 44, "rgba(16, 70, 80, 0.15)");
-    text(ctx, "Splash!", cx, top + 68, 700, 44, "#147f88");
+    const CI = window.ADClarity ? ADClarity.crashInfo(st) : { title: "Splash!", tip: "", line: "", frac: 0 };
+    text(ctx, CI.title, cx + 2, top + 70, 700, 36, "rgba(16, 70, 80, 0.15)");
+    text(ctx, CI.title, cx, top + 68, 700, 36, "#c0392b");
     const shown = Math.round(finalScore * easeOutCubic(Math.min(1, countP)));
     const shownDist = Math.round(finalDist * easeOutCubic(Math.min(1, countP)));
     text(ctx, fmt(shown), cx, top + 118, 700, 42, "#1c332c");
@@ -2083,7 +2084,8 @@
       { label: st ? String(st.mangos) : "0", icon: true }
     ];
     const pw = Math.min(150, (L.cardW - 56) / 2);
-    pills.forEach(function (p, i) {
+    if (CI.line) text(ctx, "Best " + fmt(best) + "  ·  Mangos " + (st ? st.mangos : 0), cx, rowY + 4, 600, 14, "#1c332c");
+    if (!CI.line) pills.forEach(function (p, i) {
       const px = cx + (i === 0 ? -pw - 8 : 8);
       ctx.fillStyle = "#fff1cc";
       pathRound(ctx, px, rowY, pw, 40, 14);
@@ -2095,7 +2097,13 @@
         text(ctx, p.label, px + pw / 2, rowY + 20, 600, 15, "#1c332c");
       }
     });
-    text(ctx, adNote || "The swamp got a splash out of you.", cx, L.btnY - 28, 500, 13, "#5e7168");
+    if (CI.line) {
+      const lw = L.cardW - 64, lx = L.cardX + 32, ly = L.btnY - 74;
+      text(ctx, CI.line, cx, ly - 10, 700, 14, "#1c332c");
+      ctx.fillStyle = "rgba(20,60,50,0.18)"; pathRound(ctx, lx, ly + 2, lw, 10, 5); ctx.fill();
+      ctx.fillStyle = "#3cc45a"; pathRound(ctx, lx, ly + 2, Math.max(10, lw * CI.frac), 10, 5); ctx.fill();
+    }
+    text(ctx, adNote || ("Tip: " + (CI.tip || "Tap early to change lanes.")), cx, L.btnY - 28, 600, 13, "#7a3c00");
     if (windAvailable()) {
       const gap = 10;
       const bw = (L.cardW - 48 - gap) / 2;
@@ -3166,14 +3174,22 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
     const L = layout();
+    if (window.ADClarity) ADClarity.syncMode(mode);
+    if (mode === "play" && window.ADClarity) ADClarity.tick(st, function () {
+      burst(st.x, A.BOAT_Y - 30, 40, "drop", "#ffd56a", 220);
+      addTrauma(0.25);
+      tone(660, 0.12, "triangle", 0.07); setTimeout(function(){ tone(880, 0.16, "triangle", 0.07); }, 120);
+    });
     if (mode === "play" || mode === "crash") {
       drawHUD(L);
-      drawMissions(L);
+      if (window.ADClarity) ADClarity.drawGoal(ctx, L, st, text, pathRound, iconMango, 1 / 60);
+      if (mode !== "play" && mode !== "crash") drawMissions(L);
       drawHintLine();
     }
     if (mode === "menu") drawRiverPills();
     drawFlights(L);
     drawRibbon();
+    if ((mode === "play" || mode === "crash") && window.ADClarity) ADClarity.drawBanner(ctx, cssW, cssH, text, pathRound, motionOff());
     if (mode === "over") {
       ctx.fillStyle = "rgba(8, 20, 16, " + (0.48 * Math.min(1, panelT * 1.4)) + ")";
       ctx.fillRect(0, 0, cssW, cssH);

@@ -1,0 +1,14 @@
+#adPath{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:5;width:min(360px,94vw);padding:8px 10px 10px;border-radius:18px;
+background:linear-gradient(180deg,rgba(255,236,170,.96),rgba(240,170,60,.96));box-shadow:0 0 22px rgba(255,200,80,.55),0 6px 0 #8a4a10;font-family:Fredoka,"Trebuchet MS",sans-serif;color:#3b1d00;pointer-events:none;display:none}
+#adPath .pt{font-weight:700;font-size:14px;text-align:center;margin-bottom:6px}
+#adPath .nodes{display:flex;align-items:center;justify-content:center}
+#adPath .nd{display:flex;flex-direction:column;align-items:center;width:34px}
+#adPath .nd b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:#9aa39a;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+#adPath .nd.done b{background:radial-gradient(circle at 35% 30%,#fff3a0,#f0a800);color:#5a2e00}
+#adPath .nd.next b{background:radial-gradient(circle at 35% 30%,#a8ffb0,#1fa64a);color:#fff;box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(120,255,140,.9);animation:adPulse 1s ease-in-out infinite alternate}
+#adPath .nd.boss b{background:radial-gradient(circle at 35% 30%,#ffb3a0,#c22d1b);color:#fff}
+#adPath .nd i{font-style:normal;font-size:9px;height:11px;line-height:11px;color:#7a3c00;white-space:nowrap}
+#adPath .ln{flex:1;height:5px;border-radius:3px;background:rgba(80,40,0,.3);margin:0 -2px 11px}
+#adPath .ln.on{background:#ffd23f}
+@keyframes adPulse{to{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#adPath .nd.next b{animation:none}}

@@ -2,5 +2,5 @@
 window.SUNNY_ANALYTICS = {
   gameKey: "",
   secretKey: "",
-  build: "1.1.1"
+  build: "1.2.0"
 };

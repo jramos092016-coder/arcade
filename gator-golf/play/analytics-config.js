@@ -1,2 +1,2 @@
 /* GameAnalytics keys for this build. Opting out in Settings stops event submission. */
-window.SUNNY_GA = { gameKey: "", secretKey: "", build: "6" };
+window.SUNNY_GA = { gameKey: "", secretKey: "", build: "8" };

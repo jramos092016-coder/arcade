@@ -1,0 +1,56 @@
+/* Gator Golf 1.8.0 clarity + glow */
+#lvl,#score{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#fff3c4,#ffc95a);box-shadow:0 0 16px rgba(255,200,80,.6),0 3px 0 #8a4a10;color:#3b1d00}
+#lvl b,#score b{font-size:clamp(15px,4vw,19px);white-space:nowrap}
+#lvl small{font-size:.75em;opacity:.7}
+.segs{display:flex;gap:2px}.segs i{width:6px;height:10px;border-radius:3px;background:rgba(90,45,0,.25)}
+.segs i.done{background:#f0a800}.segs i.cur{background:#26b34a;box-shadow:0 0 6px #6f6;height:14px}
+.pips{display:flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;border:2px solid}
+.pips i.g{border-color:#1f9a40;background:#5ee06a}.pips i.y{border-color:#c08000;background:#ffd23f}.pips i.r{border-color:#b0281a;background:#ff6a50}
+.pips i.used{background:transparent;opacity:.45}
+.st3{color:#e89a00;font-size:15px;letter-spacing:-1px;text-shadow:0 1px 0 #7a3c00}.st3 em{font-style:normal;color:rgba(90,45,0,.25);text-shadow:none}
+@media (max-width:420px){.segs{display:none}}
+/* light and glow on the course */
+#c{filter:saturate(1.18) contrast(1.06) brightness(1.03)}
+#wrap::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;
+ background:radial-gradient(120% 70% at 30% 0%,rgba(255,245,200,.28),transparent 55%),radial-gradient(140% 100% at 50% 50%,transparent 60%,rgba(10,40,10,.35))}
+#frame{box-shadow:0 8px 0 var(--wood-dark),0 0 40px rgba(255,210,120,.45),0 16px 28px rgba(30,24,10,.28),inset 0 2px 0 rgba(255,255,255,.45)}
+#cupGlow{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:2;
+ background:radial-gradient(circle,rgba(255,240,140,.0) 30%,rgba(255,230,90,.55) 45%,rgba(255,200,40,0) 70%);animation:cupPulse 1.1s ease-in-out infinite alternate}
+@keyframes cupPulse{from{transform:translate(-50%,-50%) scale(.85);opacity:.7}to{transform:translate(-50%,-50%) scale(1.2);opacity:1}}
+body.reduced #cupGlow{animation:none}
+/* play bar: retry + pause only (plus ?) */
+body.clarity3 #bar #menu,body.clarity3 #bar #snd,body.clarity3 #bar #gear{display:none}
+#pauseMore{display:flex;gap:8px;justify-content:center;margin:10px 0 0}
+#pauseMore .btn{flex:1;padding:10px 6px;font-size:15px}
+/* banners */
+.clearBanner{margin:0 auto 4px;padding:6px 16px;display:inline-block;border-radius:999px;font-weight:700;font-size:22px;letter-spacing:.5px;color:#fff;
+ background:linear-gradient(180deg,#ffcf4a,#f08a00);box-shadow:0 0 22px rgba(255,190,40,.8),0 3px 0 #8a4a10;text-shadow:0 2px 0 #9a4a00}
+.nextLine{font-size:15px;margin:6px 0 10px;color:#2f5a2a}
+#failBox{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,30,15,.55)}
+#failBox[hidden]{display:none}
+#failBox .panel{background:#fff8ee;border-radius:24px;padding:22px 24px;max-width:340px;width:88vw;text-align:center;box-shadow:0 10px 0 #c79a62,0 0 40px rgba(255,120,80,.5)}
+#failBox h2{color:#c0392b;font-size:30px;margin:4px 0}
+#failBox .why{font-weight:600;font-size:17px;margin:6px 0}
+#failBox .tipline{background:#fff1cc;border-radius:14px;padding:8px 10px;color:#7a3c00;font-weight:600}
+#failBox .btn{width:100%;margin-top:10px}
+/* course path */
+.gpath{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}
+.gn{display:flex;flex-direction:column;align-items:center;width:26px}
+.gn b{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;background:#a3aaa3;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.gn.done b{background:radial-gradient(circle at 35% 30%,#fff3a0,#f0a800);color:#5a2e00}
+.gn.next b{background:radial-gradient(circle at 35% 30%,#a8ffb0,#1fa64a);box-shadow:0 0 0 2px #fff,0 0 12px 3px rgba(120,255,140,.9);animation:cupPulse2 1s ease-in-out infinite alternate}
+.gn.king b{background:radial-gradient(circle at 35% 30%,#ffb3a0,#c22d1b);color:#fff}
+.gn i{font-style:normal;font-size:7px;color:#c47d00;height:9px;line-height:9px}
+@keyframes cupPulse2{to{transform:scale(1.15)}}
+.gsum{text-align:center;font-weight:600;font-size:13px;margin:2px 0 6px;color:#4a3424}
+.pathMini .gpath{gap:2px}.pathMini .gn{width:20px}.pathMini .gn b{width:18px;height:18px;font-size:9px}
+/* desktop side card fills the empty side of a wide screen */
+.sideCard{display:none}
+@media (min-width:1000px) and (min-aspect-ratio:4/3){
+ .sideCard{display:block;position:absolute;left:max(24px,calc(50% - 560px));top:50%;transform:translateY(-50%);width:300px;padding:22px;border-radius:24px;z-index:3;
+  background:linear-gradient(180deg,rgba(255,248,230,.97),rgba(255,226,160,.97));box-shadow:0 0 30px rgba(255,200,80,.5),0 6px 0 #8a4a10;color:#3b1d00;text-align:center}
+ .sideCard .k{font-weight:700;letter-spacing:2px;color:#1f9a40;margin:0}.sideCard h3{font-size:26px;margin:4px 0 10px}
+ .sideCard .goal{font-size:18px;margin:4px 0}.sideCard .sm{font-size:13px;opacity:.7;margin:0 0 8px}
+ #stage{top:calc(54px + env(safe-area-inset-top));bottom:calc(70px + env(safe-area-inset-bottom))}
+ #wrap{width:min(calc(100vw - 44px),calc((100dvh - 54px - 70px - 24px) * 360 / 560))}
+}
