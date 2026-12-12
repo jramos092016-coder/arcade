@@ -330,6 +330,18 @@ body>.cftut-finger{z-index:9999!important}
 .q9mc{min-width:70px;padding:3px}
 @media (max-width:600px){#cfpath .cfpsvg{max-height:30vh}#cfpath .cfpbox p{margin:2px 0}#cfpath .cfpbox h2{margin:2px 0}}
 
+/* 2.9.2 Best hero confirm */
+#q9conf{position:absolute;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(6,3,14,.72)}
+#q9conf.on{display:flex}
+.q9cb{width:min(92%,380px);padding:14px;border-radius:16px;background:#1a1030;border:1px solid #ffd54a;color:#f3e7c4;text-align:center;font:13px system-ui}
+.q9ct{display:block;font:900 15px Cinzel,serif;color:#ffd54a;margin-bottom:8px}
+.q9cr{display:flex;align-items:stretch;justify-content:center;gap:6px}
+.q9hc{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;background:#120a24;border:1px solid #6a5a8a}
+.q9hc img{width:64px;height:64px;object-fit:contain}.q9hc b{font:900 13px Cinzel,serif}.q9hc em{font-style:normal;font-weight:800;color:#ffe27a;font-size:14px}.q9hc small{font-size:11px;opacity:.85}
+.q9vs{align-self:center;font-size:20px;color:#ffd54a}
+.q9cn{display:block;margin:8px 0;font-size:11px;opacity:.8}
+.q9cbt{display:flex;gap:8px;justify-content:center}.q9cbt .btn{min-height:40px;padding:6px 14px;font-size:13px}
+
 
 /* 2.9.1 battle report + boss bar */
 .r9{margin-top:8px;padding:8px;border-radius:10px;background:#120a24e8;border:1px solid #ffd54a66;text-align:left;font:12px system-ui;color:#f3e7c4;max-width:340px;margin-left:auto;margin-right:auto;pointer-events:auto}
@@ -363,3 +375,46 @@ body>.cftut-finger{z-index:9999!important}
 
 #cfclear.r9on .rw,#cfclear.r9on .cfnxt,#cfclear.r9on .stars{display:none}
 @media (min-width:900px){#cfbanner{align-items:flex-start!important}#cfbanner .cfbk{margin-top:70px}}
+
+
+/* 2.9.2 victory card */
+#cfvic{position:absolute;inset:0;z-index:130;display:none;align-items:center;justify-content:center;background:rgba(6,3,14,.9);padding:12px;box-sizing:border-box}
+#cfvic.on{display:flex}
+.v9c{width:min(100%,380px);max-height:100%;overflow-y:auto;box-sizing:border-box;padding:16px 14px 14px;border-radius:18px;background:linear-gradient(#2a1a48,#160c2a);border:2px solid #ffd54a;box-shadow:0 0 24px #ffb02a55;text-align:center;color:#f3e7c4;font:13px system-ui,sans-serif;display:flex;flex-direction:column;gap:9px}
+.v9k{font:700 11px Cinzel,serif;color:#ffcf7a;letter-spacing:.5px}
+.v9t{margin:0;font:900 clamp(20px,6.4vw,28px)/1.1 Cinzel,serif;color:#ffe27a;text-shadow:0 2px 0 #5a2a00,0 0 12px #ffb02a88;overflow-wrap:anywhere}
+.v9st{display:flex;justify-content:center;gap:6px}.v9s{width:30px;height:30px;fill:#3a2a4a;stroke:#000;stroke-width:1}.v9s.on{fill:#ffd54a}
+.v9rw{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.v9rw span{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;background:#0006;border:1px solid #ffd54a66;font-weight:700}
+.v9rw img,.v9rw svg{width:16px;height:16px}
+.v9gd{display:flex;justify-content:center}.v9gd>div{display:flex;align-items:center;gap:8px;text-align:left}.v9gd .ic svg{width:36px;height:36px}
+.v9gd b{display:block;font:900 13px Cinzel,serif;color:#7ec8ff}.v9gd span{display:block;font-weight:700}.v9gd small{display:block;font-size:11px;opacity:.85}
+.v9gd{padding:6px;border-radius:12px;background:#0a1830aa;border:1px solid #7ec8ff55}
+.v9rep{text-align:left;border-radius:12px;background:#0d0820;border:1px solid #ffd54a44;padding:6px 8px}
+.v9rep summary{cursor:pointer;display:flex;justify-content:space-between;gap:6px;font-weight:800;color:#ffd54a;list-style:none}
+.v9rep summary::-webkit-details-marker{display:none}.v9rep summary:after{content:'\25BE';margin-left:4px}.v9rep[open] summary:after{content:'\25B4'}
+.v9rep summary em{font-style:normal;color:#f3e7c4;font-weight:600;font-size:12px}.v9rep summary b{color:#ffe27a}
+.v9rs{display:block;margin:4px 0;font-size:11px;opacity:.85}
+.v9r{display:grid;grid-template-columns:96px 1fr 50px;gap:6px;align-items:center;margin:3px 0;font-size:12px}
+.v9r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v9r i{height:8px;border-radius:4px;background:#2a1838;overflow:hidden}
+.v9r i b{display:block;height:100%;background:linear-gradient(90deg,#ff9a2a,#ffd54a)}.v9r.hl i b{background:linear-gradient(90deg,#3ac46a,#8dff9a)}.v9r em{font-style:normal;text-align:right;font-weight:700}
+.v9nr{margin-top:4px;font:900 12px Cinzel,serif;color:#ffe27a}
+.v9go{align-self:center;min-height:46px;padding:10px 30px;font:900 17px Cinzel,serif;border-radius:16px}
+.v9n{font:700 11px Cinzel,serif;opacity:.8}
+body.cfvic #cfhint,body.cfvic #cfcall,body.cfvic #cfsb,body.cfvic #cfclear,body.cfvic #cfcont8,body.cfvic #cfdrop,body.cfvic #cfupc,body.cfvic .cfpow,body.cfvic .q9toast,body.cfvic #cfbhp,body.cfvic #cfmoves,body.cfvic #cfskills,body.cfvic #wb{visibility:hidden!important}
+/* 2.9.2 boss HUD: one tidy row under the top pills */
+body.cfbossf #cfnh{display:none!important}
+#cfbhp{left:12px!important;right:12px!important;width:auto!important;transform:none!important;top:172px!important}
+body.cfbossf #cfel8{top:216px!important}
+@media (min-width:700px){#cfbhp{top:186px!important;left:50%!important;right:auto!important;width:440px!important;transform:translateX(-50%)!important}body.cfbossf #cfel8{top:262px!important}}
+/* no upgrade previews in a fight */
+body.cfbossf #cfupc{display:none!important}
+
+body.cfbossf #cfsb{display:none!important}
+
+/* 2.9.2 phone audit fixes */
+body.cfhome #popb{top:392px!important;left:6px!important;right:auto!important;height:30px!important;transform:scale(.9);transform-origin:left top}
+#cfheroes .hd{flex-wrap:nowrap;gap:6px;font-size:15px}#cfheroes .hd b{white-space:nowrap}#cfheroes .hd span{white-space:nowrap;font-size:12px}
+#cfheroes .hd .q9hb{margin:0;min-height:34px;padding:0 10px;font-size:12px}
+#panel{padding-bottom:86px!important}
+#panel .card{min-width:0;overflow:hidden;gap:6px}#panel .card>*{min-width:0}#panel .card .btn{flex-shrink:0;max-width:44%}
+#panel .card small.cfup{white-space:normal;font-size:11px}#panel .card .cfup em{white-space:nowrap}

@@ -87,7 +87,7 @@ root.CFUpHtml=function(id){try{var a=val(id),b=val(id,1);if(!a&&!b)return '';ret
 var pend=null;
 function qPop(id,b,a,dp){if(!pend){pend={};setTimeout(flushPop,160);}var p=pend[id]||(pend[id]={b:b,pw:0,n:0});p.a=a;p.pw+=dp;p.n++;}
 function flushPop(){var P=pend;pend=null;if(!P||!g.s.picked)return;var ids=Object.keys(P),id=ids[0],p=P[id],tot=0,m=moves().filter(function(x){return x.id===id;})[0],sk=skObj(id)||{};ids.forEach(function(k){tot+=P[k].pw;});
- var c=layer('cfupc');c.innerHTML='<span>'+E(CFT(m?m.name:sk.name||''))+(p.n>1?' ×'+p.n:'')+'</span><i>'+CFT(unit(id))+' '+p.b+' &rarr; <em>'+p.a+'</em></i>';c.style.display='block';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+ if(typeof tab!=='undefined'&&tab==='battle'){sfx('buy');return;}if(p.a===p.b&&tot<=0)return;var c=layer('cfupc');c.innerHTML='<span>'+E(CFT(m?m.name:sk.name||''))+(p.n>1?' ×'+p.n:'')+'</span><i>'+CFT(unit(id))+' '+p.b+' &rarr; <em>'+p.a+'</em></i>';c.style.display='block';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
  if(tot>0){var f=document.createElement('div');f.className='cfpow';f.textContent=CFT('+{0} Power',tot);($('app')||document.body).appendChild(f);setTimeout(function(){f.remove();},1500);}sfx('buy');}
 var oUS=g.upgradeSkill;g.upgradeSkill=function(id){var b=val(id),pb=power(),ok=oUS.apply(this,arguments);if(ok)qPop(id,b,val(id),power()-pb);return ok;};
 /* skill bar: watches only */
@@ -853,15 +853,26 @@ function stageName(st){var ch=Math.floor((st-1)/10)+1,n=((st-1)%10)+1;return 'Ch
 /* ---------- Best hero (auto-select strongest) ---------- */
 function heroLv(id){var r=(g.s.roster||{})[id]||{};return id===g.s.hero?(g.s.lvl||1):(r.lvl||1);}
 function score(id,st){var hs=Game.HSTAT&&Game.HSTAT[id];if(!hs)return 0;var X=root.CF8,fe=X&&X.foeEl?X.foeEl(st):null,a=X&&fe?X.mult(hs.el,fe):1,d=X&&fe?X.mult(fe,hs.el):1;
- return Math.sqrt(hs.hp*(hs.atk+hs.def*0.5)*(1+hs.crit))*(1+0.1*heroLv(id))*Math.pow(mvPow(id),2)*a/d;}
+ return Math.sqrt(hs.hp*(hs.atk+hs.def*0.5)*(1+hs.crit))*(1+0.1*heroLv(id))*mvPow(id)*a/d;}
 function mvPow(id){try{var c=root.CFClsOf&&CFClsOf(id),m=c&&root.CFMOVES&&CFMOVES[c]&&CFMOVES[c].m;if(!m||!m.length)return 1;var t=0;m.forEach(function(x){t+=g.skillPower?g.skillPower(x.id):(1+0.1*((g.s.skillLv||{})[x.id]||0));});return t/m.length;}catch(e){return 1;}}
-function best(st){st=st||g.s.stage||1;var ids=Object.keys(g.s.roster||{}).filter(function(k){return Game.HSTAT&&Game.HSTAT[k];});var b=null;
- var mc=g.s.hero?mvPow(g.s.hero):1;ids.forEach(function(id){if(id!==g.s.hero&&mvPow(id)<mc-1e-9)return;var v=score(id,st);if(!b||v>b.v+1e-9)b={id:id,v:v};});var cur=g.s.hero;if(b&&cur&&b.id!==cur&&Game.HSTAT[cur]&&b.v<score(cur,st)*1.15)b={id:cur,v:score(cur,st)};return b;}
-function why(id,st){var hs=Game.HSTAT[id],X=root.CF8,fe=X&&X.foeEl?X.foeEl(st):'',a=fe?X.mult(hs.el,fe):1;var nm=(Game.MYTHIC&&Game.MYTHIC[id]&&Game.MYTHIC[id].name)||id;
- return nm+' (Lv '+heroLv(id)+', '+hs.el+')'+(a>1?' is strong against the '+fe+' foes on '+stageName(st):fe?' fits best against the '+fe+' foes on '+stageName(st):'');}
+function pw(id,st){return Math.round(score(id,st)*10);}
+/* never weaker: only a hero with at least the same move upgrades and 20%+ more stage power counts as better */
+function best(st){st=st||g.s.stage||1;var cur=g.s.hero,ids=Object.keys(g.s.roster||{}).filter(function(k){return Game.HSTAT&&Game.HSTAT[k];});if(!cur||!Game.HSTAT[cur])return null;
+ var pc=score(cur,st),mc=mvPow(cur),b={id:cur,v:pc};
+ ids.forEach(function(id){if(id===cur)return;if(mvPow(id)<mc-1e-9)return;var v=score(id,st);if(v>=pc*1.2&&v>b.v)b={id:id,v:v};});return b;}
+function why(id,st){var hs=Game.HSTAT[id],X=root.CF8,fe=X&&X.foeEl?X.foeEl(st):'',a=fe?X.mult(hs.el,fe):1;return nm9(id)+' (Lv '+heroLv(id)+', '+hs.el+')'+(a>1?' is strong against the '+fe+' foes on '+stageName(st):fe?' vs '+fe+' foes on '+stageName(st):'');}
+function nm9(id){return (Game.MYTHIC&&Game.MYTHIC[id]&&Game.MYTHIC[id].name)||id;}
 root.CFBestHero=function(st){var b=best(st);return b&&b.id;};
-function pickBest(){var st=g.s.stage||1,b=best(st);if(!b)return;if(b.id===g.s.hero){toast('Already your best hero: '+why(b.id,st));return;}
- if(root.CFSwitchHero&&CFSwitchHero(b.id)){toast('Switched: '+why(b.id,st));try{var h=$('cfheroes');if(h&&h.classList.contains('on')&&root.CFHeroes)CFHeroes();}catch(e){}}}
+function card9(id,st,tag){var hs=Game.HSTAT[id],X=root.CF8,fe=X.foeEl(st),a=X.mult(hs.el,fe),d=X.mult(fe,hs.el);return '<div class=q9hc><img src="assets/hero_m_'+E(id)+'.png" alt=""><b>'+E(nm9(id))+'</b><small>'+tag+'</small><em>Power '+F(pw(id,st))+'</em><small>Lv '+heroLv(id)+' · moves x'+mvPow(id).toFixed(2)+'</small><small>'+E(hs.el)+(a>1?' · strong vs '+E(fe):d>1?' · weak vs '+E(fe):'')+'</small></div>';}
+function pickBest(force){var st=g.s.stage||1,b=best(st);if(!b)return false;if(b.id===g.s.hero){if(!force)toast(nm9(b.id)+' is already your strongest pick (Power '+F(pw(b.id,st))+')');return false;}
+ if(force){if(root.CFSwitchHero&&CFSwitchHero(b.id))return true;return false;}
+ var el=$('q9conf');if(!el){el=document.createElement('div');el.id='q9conf';app().appendChild(el);}
+ el.innerHTML='<div class=q9cb><b class=q9ct>Switch hero for '+E(stageName(st))+'?</b><div class=q9cr>'+card9(g.s.hero,st,'Now')+'<span class=q9vs>&rarr;</span>'+card9(b.id,st,'Suggested')+'</div><small class=q9cn>Power counts level, stats, move upgrades and the element matchup for this stage. Move upgrades stay with each hero.</small><div class=q9cbt><button type=button class=btn id=q9keep>Keep '+E(nm9(g.s.hero))+'</button><button type=button class=btn id=q9go>Switch</button></div></div>';
+ el.classList.add('on');root.cfPause=true;
+ var close=function(){el.classList.remove('on');root.cfPause=false;};
+ $('q9keep').onclick=function(e){e.stopPropagation();close();};
+ $('q9go').onclick=function(e){e.stopPropagation();close();if(root.CFSwitchHero&&CFSwitchHero(b.id)){toast('Switched to '+nm9(b.id));try{var h=$('cfheroes');if(h&&h.classList.contains('on')&&root.CFHeroes)CFHeroes();}catch(x){}}};
+ return true;}
 root.CFPickBest=pickBest;
 /* ---------- Sweep ---------- */
 var busy=0;
@@ -887,7 +898,7 @@ function decoratePath(){var el=$('cfpath');if(!el||getComputedStyle(el).display=
  if(q)q.remove();q=document.createElement('div');q.className='q9p';q.dataset.sig=sig;var hi=cleared(),h='';
  if(unlocked()&&hi>=1)h+='<div class=q9sw><button type=button class="btn q9swb" data-st="'+hi+'"><span>Sweep '+stageName(hi).replace('Chapter ','Ch ')+'</span></button><small>Free · one win: '+F(g.enemy(hi).gold)+' gold, '+F(g.enemy(hi).xp)+' XP</small></div>';
  else h+='<div class=q9sw><small class=q9lock>Sweep unlocks after you beat the Chapter 2 boss.</small></div>';
- var b=best(g.s.stage||1);h+='<div class=q9bh><button type=button class="btn q9bhb">Best hero for the next stage</button><small>'+(b?(b.id===g.s.hero?'You already have the best pick: ':'Suggests: ')+E(why(b.id,g.s.stage||1)):'')+'</small></div>';
+ var b=best(g.s.stage||1);h+='<div class=q9bh><button type=button class="btn q9bhb">Best hero for the next stage</button><small>'+(b?(b.id===g.s.hero?'Keep '+E(nm9(b.id))+': strongest pick (Power '+F(pw(b.id,g.s.stage||1))+')':'Try '+E(nm9(b.id))+': Power '+F(pw(b.id,g.s.stage||1))+' vs '+F(pw(g.s.hero,g.s.stage||1))):'')+'</small></div>';
  h+=mcRow();q.innerHTML=h;var hp=bx.querySelector('p');if(hp&&hp.nextSibling)bx.insertBefore(q,hp.nextSibling);else bx.appendChild(q);
  q.addEventListener('click',function(e){e.stopPropagation();});
  var sb=q.querySelector('.q9swb');if(sb)sb.onclick=function(e){e.stopPropagation();sweep(+sb.dataset.st,sb,function(){var o=bx.querySelector('.q9p');if(o)o.dataset.sig='x';});};
@@ -899,10 +910,10 @@ function decorateNode(bx){var nd=bx.querySelector('.cfnode');if(!nd||nd.querySel
  var b=document.createElement('button');b.type='button';b.className='btn q9ns';b.innerHTML='<span>Sweep</span>';nd.appendChild(b);b.onclick=function(e){e.stopPropagation();sweep(st,b,function(){b.disabled=false;b.classList.remove('run');b.innerHTML='<span>Sweep again</span>';});};}
 /* ---------- Hero collection: Best hero ---------- */
 function decorateHeroes(){var el=$('cfheroes');if(!el||!el.offsetWidth||el.querySelector('.q9hb'))return;var x=$('cfhx');if(!x)return;
- var b=document.createElement('button');b.type='button';b.className='btn q9hb';b.textContent='Best hero';b.title='Pick the strongest owned hero for your next stage';b.onclick=function(e){e.stopPropagation();pickBest();};x.parentNode.insertBefore(b,x);}
+ var b=document.createElement('button');b.type='button';b.className='q9hb';b.textContent='Best hero';b.title='Pick the strongest owned hero for your next stage';b.onclick=function(e){e.stopPropagation();pickBest();};x.parentNode.insertBefore(b,x);}
 /* ---------- Loss card: one-tap best hero when the matchup is the problem ---------- */
 function decorateLoss(){var el=document.querySelector('#cfloss.on');if(!el||el.querySelector('.q9lb'))return;var tp=el.querySelector('.cftip');if(!tp||!/strong against your/.test(tp.textContent))return;var b0=best(g.s.stage||1);if(!b0||b0.id===g.s.hero)return;
- var b=document.createElement('button');b.type='button';b.className='btn q9lb';var nm=(Game.MYTHIC&&Game.MYTHIC[b0.id]&&Game.MYTHIC[b0.id].name)||b0.id;b.textContent='Switch to '+nm+' (best here)';b.onclick=function(e){e.stopPropagation();pickBest();b.disabled=true;b.textContent='Switched to '+nm;};tp.appendChild(b);}
+ var b=document.createElement('button');b.type='button';b.className='btn q9lb';var nm=(Game.MYTHIC&&Game.MYTHIC[b0.id]&&Game.MYTHIC[b0.id].name)||b0.id;b.textContent='Compare with '+nm;b.onclick=function(e){e.stopPropagation();pickBest();};tp.appendChild(b);}
 /* ---------- Missions: Claim All ---------- */
 var claiming=0;
 function claimAll(){var el=$('cfms8');if(!el||claiming)return;claiming=1;var n=0,tabs=['story','daily','growth'],start=(el.querySelector('.tb8 button.on')||{}).dataset;start=start&&start.t;
@@ -958,7 +969,8 @@ function table(r){var ks=Object.keys(r.src).sort(function(a,b){return r.src[b]-r
   '<div class=r9t>Total damage <b>'+F(r.total)+'</b> · Biggest hit <b>'+F(r.big)+'</b></div>'+(r.rec.length?'<div class=r9nr>New Record! '+E(r.rec.join(' · '))+'</div>':'')+'</div>';}
 /* place the report in the boss clear card or the loss card (fight is over, so nothing live is covered) */
 var shown=null;
-setInterval(function(){try{if(!last||shown===last)return;var host=document.querySelector('#cfcont8.on')||document.querySelector('#cfloss.on .cflbox');if(!host)return;if(host.querySelector('.r9'))return;
+root.CFRepShownNow=function(){shown=last;};
+setInterval(function(){try{if(!last||shown===last)return;if(document.body.classList.contains('cfvic')||root.CFVicOn)return;var host=document.querySelector('#cfcont8.on')||document.querySelector('#cfloss.on .cflbox');if(!host)return;if(host.querySelector('.r9'))return;
  var d=document.createElement('div');d.innerHTML=table(last);host.appendChild(d.firstChild);shown=last;var cc=$('cfclear');if(cc)cc.classList.add('r9on');}catch(e){}},150);
 /* layered boss HP bar + break meter, docked under the top HUD (never over the fighters) */
 function bar(){var b=$('cfbhp');if(!b){b=document.createElement('div');b.id='cfbhp';b.innerHTML='<div class=b9n><span class=b9nm></span><span class=b9x></span></div><div class=b9hp><i class=b9u></i><i class=b9f></i></div><div class=b9br><i></i><span>BREAK</span></div>';app().appendChild(b);}return b;}
@@ -969,4 +981,40 @@ setInterval(function(){try{var L=CFLive.state();if(!L||!L.e||!L.e.boss||L.fin||t
  b.querySelector('.b9nm').textContent=(L.e.name||'Boss');b.querySelector('.b9x').textContent=left>0?'×'+left:'';var f=b.querySelector('.b9f');f.style.width=(fr*100).toFixed(1)+'%';f.style.background=COL[Math.max(0,left-1)]||COL[0];
  b.querySelector('.b9u').style.background=left>1?COL[left-2]:'#2a1830';
  var br=R?Math.min(1,R.brk/BRK):0,bm=b.querySelector('.b9br');bm.querySelector('i').style.width=(br*100).toFixed(0)+'%';var st=(L.stun||0)>0;bm.classList.toggle('st',st);bm.querySelector('span').textContent=st?'BROKEN · stunned':'BREAK';}catch(e){}},100);
+})(window);
+
+
+/* ===== Crest Fusion 2.9.2: clean boss victory card + tidy boss HUD (PLAN-2.9.md 2.9.2) ===== */
+(function(root){
+if(!root.g||!root.Game)return;
+var $=function(i){return document.getElementById(i);};
+function E(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function F(n){return Game.fmt?Game.fmt(n):String(Math.round(n));}
+function app(){return $('app')||document.body;}
+function desk(){return (root.innerWidth||390)>=700;}
+var body=document.body;
+/* boss fight flag for the HUD */
+setInterval(function(){try{var L=root.CFLive&&CFLive.state();body.classList.toggle('cfbossf',!!(L&&L.e&&L.e.boss&&!L.fin));}catch(e){}},120);
+/* victory card */
+var vr=null;
+function stars(){var h=root.hHP==null?1:hHP;return h>=0.6?3:h>=0.3?2:1;}
+function st(on){return '<svg class="v9s'+(on?' on':'')+'" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z"/></svg>';}
+function repHtml(r){if(!r)return '';var ks=Object.keys(r.src).sort(function(a,b){return r.src[b]-r.src[a];}),mx=Math.max(1,r.total);
+ var rows=ks.map(function(k){return '<div class=v9r><span>'+E(root.CFT?CFT(k):k)+'</span><i><b style="width:'+Math.round(100*r.src[k]/mx)+'%"></b></i><em>'+F(r.src[k])+'</em></div>';}).join('');
+ if(r.heal)rows+='<div class="v9r hl"><span>Healing</span><i><b style="width:'+Math.min(100,Math.round(100*r.heal/mx))+'%"></b></i><em>+'+F(r.heal)+'</em></div>';
+ var nm=(Game.MYTHIC&&Game.MYTHIC[r.hero]&&Game.MYTHIC[r.hero].name)||r.hero;
+ return '<details class=v9rep'+(desk()?' open':'')+'><summary><span>Battle report</span><em>'+F(r.total)+' damage'+(r.rec&&r.rec.length?' · <b>New Record!</b>':'')+'</em></summary><small class=v9rs>'+E(nm)+' · '+r.turns+' turns · '+r.crits+' crits · '+r.breaks+' break'+(r.breaks===1?'':'s')+' · biggest hit '+F(r.big)+'</small>'+rows+(r.rec&&r.rec.length?'<div class=v9nr>New Record: '+E(r.rec.join(' · '))+'</div>':'')+'</details>';}
+function show(r){var stg=(r.enemy&&r.enemy.stage)||((g.s.stage||2)-1),ch=Math.floor((stg-1)/10)+1,el=$('cfvic');if(!el){el=document.createElement('div');el.id='cfvic';app().appendChild(el);}
+ var rw=['<span>'+(root.IC?IC.coin:'')+' +'+F(r.enemy.gold||0)+' gold</span>'];if(r.gems)rw.push('<span>'+(root.IC?IC.gem:'')+' +'+r.gems+' gems</span>');if((g.s.crestBoard||[]).length<16)rw.push('<span><img src="pa/icon/crest_1.webp" alt=""> +1 crest</span>');if(r.levelUps)rw.push('<span>Level up!</span>');
+ var gd='';try{var d=$('cfdrop');if(d&&d.innerHTML&&d.offsetWidth)gd='<div class=v9gd>'+d.innerHTML+'</div>';else if(r.drop&&r.drop.name)gd='<div class=v9gd><div><b>Gear drop!</b><span>'+E(r.drop.name)+'</span></div></div>';}catch(e){}
+ var rep=root.CFLastReport&&CFLastReport();if(rep&&rep.stage!==stg)rep=null;if(root.CFRepShownNow)CFRepShownNow();
+ var s=stars(),boss=(r.enemy&&r.enemy.name)||'Boss';
+ el.innerHTML='<div class=v9c><small class=v9k>Victory · '+E(boss)+' defeated</small><h2 class=v9t>Chapter '+ch+' cleared!</h2><div class=v9st>'+st(s>=1)+st(s>=2)+st(s>=3)+'</div><div class=v9rw>'+rw.join('')+'</div>'+gd+repHtml(rep)+'<button type=button class="btn v9go">&#9654; Continue</button><small class=v9n>Next: Chapter '+(ch+1)+' · Stage 1</small></div>';
+ body.classList.add('cfvic');el.classList.add('on');vr=r;
+ el.querySelector('.v9go').onclick=function(e){e.stopPropagation();close();};}
+function close(){var el=$('cfvic');if(el)el.classList.remove('on');body.classList.remove('cfvic');root.CFVicOn=0;var cb=document.querySelector('#cfcont8.on #cfcontb');if(cb)cb.click();try{var d=$('cfdrop');if(d)d.style.display='none';}catch(e){}}
+root.CFVicClose=close;
+var oTF=root.trackFight;root.trackFight=function(r){var boss=false;try{boss=!!(r&&r.win&&r.enemy&&r.enemy.boss&&g.s.picked&&!r.replay);var c8=g.s.cf8||{};if(c8.step>0&&c8.step<99)boss=false;}catch(e){}
+ if(boss)root.CFVicOn=1;var res;try{res=oTF?oTF.apply(this,arguments):undefined;}catch(e){}
+ if(boss)setTimeout(function(){try{show(r);}catch(e){root.CFVicOn=0;body.classList.remove('cfvic');}},450);return res;};
 })(window);
