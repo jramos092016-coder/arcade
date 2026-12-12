@@ -87,7 +87,7 @@ root.drawSwarm=function(cx,W,H,clock){
     if(t.dead){if(root.PFoeDead)root.PFoeDead(cx,t,W,H,now,q,swarm.stage);continue;}
     if(now<t.born+t.delay*1000)continue;
     var tg=t.boss?BOSSP:SL[rk++];
-    if(!tg){t.y=-0.4;t.arr=false;continue;}
+    if(!tg){t.y=-1.2;t.arr=false;continue;}
     var tx=desk?0.4+(tg[0]-0.26)*0.75:tg[0];
     t.x+=(tx-t.x)*Math.min(1,dt*3.5);t.y+=(tg[1]-t.y)*Math.min(1,dt*2.6);t.arr=Math.abs(t.y-tg[1])<0.015;ord.push(q);}
   ord.sort(function(a,b){return swarm[a].y-swarm[b].y;});

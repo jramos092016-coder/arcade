@@ -74,3 +74,50 @@ body.cfov #cfhint,body.cfov #wb,body.cfov .wtip{display:none!important}
 
 html body #cfhint,html body #wb,html body #note{top:auto!important;bottom:176px!important;left:auto!important;right:8px!important;transform:none!important;max-width:230px;width:auto;font-size:11px!important;padding:4px 10px!important;border-radius:10px!important;opacity:.92;pointer-events:none;line-height:1.25}
 html body #note{padding:4px 10px!important}html body #note button{display:none}
+
+/* 2.7.0 */
+body:not(.cfhome) #cfbanner,body:not(.cfhome) #cfclear,body:not(.cfhome) #cfboss,body:not(.cfhome) #cfhint,body:not(.cfhome) #wb,body:not(.cfhome) #cfcall,body:not(.cfhome) #cfupc{display:none!important}
+html body:not(.cfhome) #note{top:200px!important;bottom:auto!important;left:12px!important;right:auto!important;max-width:230px!important}
+#cfspd{position:absolute;right:10px;top:128px;z-index:9;display:none;min-width:58px;height:30px;padding:0 10px;border-radius:15px;border:2px solid #ffd54a;background:rgba(20,10,50,.82);color:#ffe9a8;font:800 12px Cinzel,serif;letter-spacing:.5px;cursor:pointer}
+#cfspd.fast{background:#7a3a0a;color:#fff}
+@media (min-width:901px){#cfspd{right:calc(100% * .82 / 2.22 + 12px)}}
+.chips .cfhid{display:none}.chips.cfopen .cfhid{display:inline-block}
+.chips .cfmorec{background:rgba(255,213,74,.14);border:2px dashed #ffd54a;color:#ffe9a8}
+#hubcol .cfmore .hc{font-size:20px;color:#ffe9a8;background:radial-gradient(circle at 35% 30%,#3a2a78,#1a1040)}
+#hubcol .cfmore.alert .hc{border-color:#ff7a4a}
+@media (max-width:900px){#hubcol{gap:2px!important}#hubcol .hi{width:42px!important;font-size:0!important}#hubcol .hc{width:40px!important;height:40px!important}#hubcol .hc svg{width:24px!important;height:24px!important}#hubcol .hi{opacity:.92}}
+html.cfscaled,html.cfscaled body{overflow:hidden!important}
+
+/* 2.7.0 live battle buttons */
+#cfskills{display:none!important}
+#cfmoves{position:absolute;right:8px;bottom:128px;z-index:9;display:none;gap:8px;align-items:flex-end;font-family:Cinzel,serif}
+#cfmoves .cfmv{position:relative;width:84px;padding:0;border:0;background:none;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center}
+#cfmoves .rg{display:flex;width:78px;height:78px;margin:0 auto;border-radius:50%;align-items:center;justify-content:center;background:conic-gradient(var(--c) calc(var(--p,1)*360deg),rgba(255,255,255,.12) 0);box-shadow:0 4px 0 #0008,0 0 0 3px #1a0c08}
+#cfmoves .ic{display:flex;width:64px;height:64px;border-radius:50%;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#4a3a8a,#140c2c);filter:grayscale(.75) brightness(.7);transition:filter .15s}
+#cfmoves .cfmv.rdy .ic{filter:none}
+#cfmoves .cfmv.rdy .rg{box-shadow:0 4px 0 #0008,0 0 0 3px #1a0c08,0 0 18px var(--c)}
+#cfmoves .cfmv b{display:block;margin-top:4px;font-size:12px;letter-spacing:.3px;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap}
+#cfmoves .cfmv small{display:block;font:800 11px Georgia,serif;color:#ffe9a8;text-shadow:0 1px 0 #000;min-height:13px}
+#cfmoves .cfmv.lock .rg{background:rgba(0,0,0,.4)}
+#cfmoves .cfmv .tap{display:none;position:absolute;left:50%;top:-30px;transform:translateX(-50%);background:#ffd54a;color:#2a1400;font:900 13px Cinzel,serif;font-style:normal;padding:3px 9px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 0 #7a4a00}
+#cfmoves .cfmv.hint .tap{display:block;animation:cftap 0.9s ease-in-out infinite}
+#cfmoves .cfmv.hint .rg{animation:cfpulse 0.9s ease-in-out infinite}
+#cfmoves .cfmv.fire .rg{animation:cffire .35s ease-out}
+#cfmoves .cfmv.no .rg{animation:cfno .3s}
+@keyframes cftap{50%{transform:translateX(-50%) translateY(-5px)}}
+@keyframes cfpulse{50%{transform:scale(1.08)}}
+@keyframes cffire{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes cfno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#cfauto{width:52px;height:52px;margin-bottom:34px;border-radius:50%;border:2px solid #ffd54a;background:rgba(20,10,50,.85);color:#ffe9a8;font:900 11px/1.1 Cinzel,serif;cursor:pointer}
+#cfauto s{text-decoration:none;font-size:10px;opacity:.8}#cfauto.on{background:#2f7a2a;color:#fff}
+@media (min-width:901px){#cfmoves{right:calc(100% * .82 / 2.22 + 14px);bottom:70px}}
+
+/* 2.7.0 desktop picker fix */
+@media (min-width:901px){
+ html body #pick{position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;z-index:60!important;overflow:auto!important;border-radius:22px}
+ html body #cftutbar{top:64px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:auto!important;max-width:min(680px,90%)!important;z-index:61!important}
+}
+
+/* 2.7.0 phone tutbar up so the move buttons stay tappable */
+@media (max-width:900px){html body #cftutbar{top:168px!important;bottom:auto!important}}
+body>.cftut-finger{z-index:9999!important}

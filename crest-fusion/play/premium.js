@@ -92,11 +92,11 @@ root.scene=function(){var Wd=root.VW,Hd=root.VH,now=performance.now()/1000,boss=
 /* hero: painted art, attack pose for the minotaur, gold aura on level up */
 var _dh=root.drawHero;
 var RIT=new Image();RIT.src='pa/icon/ritual.webp';
-root.drawHero=function(x,y,sq){var now=performance.now(),atk=now<P.heroAtk,lx=atk?12:0,D=isDesk(),f=D?0.6:1,fy=y+HFOOT;
- if(ok(RIT)){var r=D?150:200;cx.save();cx.translate(x,fy);cx.scale(1,0.34);cx.rotate(now*0.00035);cx.globalCompositeOperation='lighter';cx.globalAlpha=0.55+0.25*Math.sin(now*0.003);cx.drawImage(RIT,-r/2,-r/2,r,r);cx.rotate(-now*0.0007);cx.globalAlpha*=0.5;cx.drawImage(RIT,-r*0.36,-r*0.36,r*0.72,r*0.72);cx.restore();}
- if(D){cx.save();cx.translate(x,fy);cx.scale(f,f);cx.translate(-x,-fy);}
+root.drawHero=function(x,y,sq){var now=performance.now(),atk=now<P.heroAtk,lx=atk?12:0,D=isDesk(),f=D?0.82:1.28,fy=y+HFOOT;
+ if(ok(RIT)){var r=D?190:250;cx.save();cx.translate(x,fy);cx.scale(1,0.34);cx.rotate(now*0.00035);cx.globalCompositeOperation='lighter';cx.globalAlpha=0.55+0.25*Math.sin(now*0.003);cx.drawImage(RIT,-r/2,-r/2,r,r);cx.rotate(-now*0.0007);cx.globalAlpha*=0.5;cx.drawImage(RIT,-r*0.36,-r*0.36,r*0.72,r*0.72);cx.restore();}
+ if(f!==1){cx.save();cx.translate(x,fy);cx.scale(f,f);cx.translate(-x,-fy);}
  if(root.g&&g.s&&g.s.hero==='minotaur'&&atk&&ok(HATK)){var keep=IMG.hero_m_minotaur;IMG.hero_m_minotaur=HATK;_dh(x+lx,y,sq);IMG.hero_m_minotaur=keep;}else _dh(x+lx,y,sq);
- if(D)cx.restore();};
+ if(f!==1)cx.restore();};
 var _ds=root.drawSwarm;
 if(_ds)root.drawSwarm=function(c,W2,H2,clock){_ds(c,W2,H2,clock);var el=performance.now()-P.aura,a=FX.aura;if(P.aura&&a&&el<a.d.n/a.d.fps*1000&&root.hero){c.save();c.globalCompositeOperation='lighter';drawCell(c,a,frameOf(a,el),hero.x,hero.y+40,2.0,false);c.restore();}};
 /* audio: sampled music + sfx, starts on first tap, obeys the saved Sound/Music switches */

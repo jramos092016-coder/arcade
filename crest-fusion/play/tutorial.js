@@ -56,8 +56,8 @@ function place(){
   try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
   b=el.getBoundingClientRect();
   finger.style.display='block';finger.classList.add('go');
-  finger.style.left=((step==='upgrade'?b.left+Math.min(150,b.width*0.4):b.right+2)-a.left)+'px';
-  finger.style.top=(b.top-a.top+4)+'px';
+  var zs=(root.offsetWidth&&a.width)?a.width/root.offsetWidth:1;finger.style.left=(((step==='upgrade'?b.left+Math.min(150*zs,b.width*0.4):b.right+2)-a.left)/zs)+'px';
+  finger.style.top=((b.top-a.top)/zs+4)+'px';
 }
 function show(which){
   ensure();step=which;if(!t0)t0=Date.now();

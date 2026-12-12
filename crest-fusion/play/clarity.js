@@ -173,3 +173,122 @@ setInterval(tick,150);setInterval(function(){var on=!!document.querySelector('#c
 try{var pk=$('pick');if(pk&&pk.style.display!=='none'&&pk.querySelector('.hcard')&&!pk.querySelector('.pkx')&&typeof showPick==='function'&&!g.s.picked)showPick();}catch(e){}
 root.CFClarity={hold:function(){return hold;},openPath:openPath,banner:banner,showBoss:showBoss,moves:moves,heroCls:heroCls};
 })(window);
+
+
+/* ===== Crest Fusion 2.7.0 polish: Home-only overlays, free battle speed, calmer menus, bigger desktop frame ===== */
+(function(root){
+if(!root.g||!root.Game)return;
+var $=function(i){return document.getElementById(i);};
+var T=function(s){return root.CFT?CFT(s):s;};
+/* 1. free battle speed (1x / 2x / 3x). Never paid, never random. */
+var SPD=1;try{SPD=+localStorage.getItem('cf_spd')||1;}catch(e){}if([1,2,3].indexOf(SPD)<0)SPD=1;
+root.CFSpeed=function(){return SPD;};
+var oSS=root.stepStrike;if(typeof oSS==='function'){root.stepStrike=function(dt){return oSS.call(this,dt*SPD);};}
+function spdBtn(){var app=$('app');if(!app)return null;var b=$('cfspd');if(!b){b=document.createElement('button');b.id='cfspd';b.type='button';b.onclick=function(e){e.stopPropagation();SPD=SPD>=3?1:SPD+1;try{localStorage.setItem('cf_spd',String(SPD));}catch(x){}try{if(root.sfx)sfx('tap');}catch(x){}paint();};app.appendChild(b);}return b;}
+function paint(){var b=spdBtn();if(!b)return;b.textContent=(SPD===1?'\u25B6':SPD===2?'\u25B6\u25B6':'\u25B6\u25B6\u25B6')+' '+SPD+'x';b.title=T('Battle speed');b.className=SPD>1?'fast':'';}
+/* 2. overlays and toasts belong to the Home battle only */
+function home(){return typeof tab!=='undefined'&&tab==='battle'&&g.s&&g.s.picked;}
+/* 3. fewer chips in the Hero tab, fewer icons on the World rail */
+var chipOpen=false;
+var HID=/go2\('(pets|companions|town|combos)'\)/;
+function chips(){try{var p=$('panel');if(!p)return;var c=p.querySelector('.chips');if(!c||c._cf)return;c._cf=1;var bs=[].slice.call(c.children),act=bs.filter(function(b){return b.classList.contains('on');})[0];var hid=bs.filter(function(b){return HID.test(b.getAttribute('onclick')||'');});if(!hid.length)return;if(act&&hid.indexOf(act)>=0)chipOpen=true;var more=document.createElement('button');more.className='cfmorec';more.type='button';more.onclick=function(){chipOpen=!chipOpen;c._cf=0;c.classList.toggle('cfopen',chipOpen);more.textContent=chipOpen?T('Less')+' \u25B4':T('More')+' \u25BE';};c.insertBefore(more,hid[0]);c.classList.toggle('cfopen',chipOpen);hid.forEach(function(b){b.classList.add('cfhid');});more.textContent=chipOpen?T('Less')+' \u25B4':T('More')+' \u25BE';c._cf=1;}catch(e){}}
+var oUI=root.ui;root.ui=function(){var r=oUI.apply(this,arguments);chips();return r;};
+var HUBHID={notice:1,gallery:1,pairs:1,rank:1},hubOpen=false;
+function hub(){try{var col=$('hubcol');if(!col)return;var its=[].slice.call(col.querySelectorAll('.hi[data-k]'));var hid=its.filter(function(e){return HUBHID[e.getAttribute('data-k')];});var mb=col.querySelector('.cfmore');if(!hid.length)return;if(!mb){mb=document.createElement('div');mb.className='hi cfmore';mb.innerHTML='<div class=hc>\u22EF</div><span class=cfml></span>';mb.onclick=function(){hubOpen=!hubOpen;hub();};col.insertBefore(mb,hid[0]);}
+ hid.forEach(function(e){e.style.display=hubOpen?'':'none';});var dot=hid.some(function(e){return e.querySelector('.dot,.bd');});mb.classList.toggle('alert',dot&&!hubOpen);mb.querySelector('.hc').textContent=hubOpen?'\u2715':'\u22EF';}catch(e){}}
+/* 4. desktop: grow the game frame to use the screen */
+function fit(){try{var app=$('app');if(!app)return;var w=root.innerWidth,h=root.innerHeight;if(w<=900){app.style.transform='';document.documentElement.classList.remove('cfscaled');return;}
+ var bw=Math.min(1120,w-88),bh=Math.min(760,h-56);var s=Math.min((w-24)/(bw+22),(h-16)/(bh+22),1.6);if(s<1.04){app.style.transform='';document.documentElement.classList.remove('cfscaled');return;}app.style.transform='scale('+s.toFixed(3)+')';document.documentElement.classList.add('cfscaled');}catch(e){}}
+root.addEventListener('resize',fit);fit();
+setInterval(function(){try{document.body.classList.toggle('cfhome',!!home());var b=spdBtn();if(b)b.style.display=(home()&&!document.body.classList.contains('cfov'))?'block':'none';hub();var p=$('panel');if(p&&!p.querySelector('.chips .cfmorec'))chips();}catch(e){}},200);
+paint();setTimeout(fit,400);
+})(window);
+
+
+/* ===== Crest Fusion 2.7.0: live battle. Auto-attacks run on their own; the hero's two moves are player-tapped
+   (or cast by the free Auto toggle). No timers to pay past, nothing random to buy. ===== */
+(function(root){
+if(!root.g||!root.Game||!root.CFMOVES)return;
+var $=function(i){return document.getElementById(i);};
+var T=function(s){return root.CFT?CFT.apply(null,arguments):s;};
+var L=null,AUTO=false;try{AUTO=localStorage.getItem('cf_auto')==='1';}catch(e){}
+function spd(){return root.CFSpeed?CFSpeed():1;}
+function cls(){var c=root.CFClsOf?CFClsOf(g.s.hero):null;return c||g.s.c1||'blade';}
+function mvs(){return ((CFMOVES[cls()]||CFMOVES.blade).m)||[];}
+function sk(id){return (Game.SKILLS||[]).filter(function(k){return k.id===id;})[0];}
+function unl(id){try{return g.unlocked().some(function(k){return k.id===id;});}catch(e){return false;}}
+function cdMs(k){return (k.cd+1)*1100;}
+function liveOK(){if(Q&&Q.get&&(Q.get('lvl')||Q.get('view')))return !!g.s.picked;if(!g.s.picked)return false;if(g.campaignDone&&g.campaignDone())return false;return true;}
+var HPX=2.5,ATX=0.45;var cds={};/* real-time cooldown left (ms) for the two moves */
+function lvOf(k){return g.skillPower?g.skillPower(k.id):(1+0.1*((g.s.skillLv[k.id])||0));}
+function floorD(st){return Math.max(1,Math.round(st.atk*(Game.DMG_FLOOR||0.1)));}
+function moveVal(k){if(!L||!k)return 0;var st=L.st;if(k.kind==='heal')return Math.round(st.hp*k.pow*lvOf(k)*L.hm);if(k.kind==='buff')return 0;if(k.kind==='dot')return Math.round(st.atk*k.pow*lvOf(k)*L.cm);return Math.max(floorD(st),Math.round(st.atk*k.pow*lvOf(k)*L.buff*L.cm-L.e.def));}
+/* start a fight: let the game's own runBattle set up hero, foe, banners and analytics, with an empty log */
+var prevRB=root.runBattle;
+root.runBattle=function(){if(!liveOK()){L=null;return prevRB.apply(this,arguments);}
+ var st=g.s.stage,E=g.enemy(st),of=g.fight,stub={win:false,turns:0,enemy:E,log:[],combos:g.activeCombos().map(function(c){return c.name;}),live:true};
+ g.fight=function(){return stub;};var r;try{r=prevRB.apply(this,arguments);}finally{g.fight=of;}
+ if(!root.curE){L=null;return r;}
+ queue.res=null;var C1=Game.CLASSES[g.s.c1]||{},C2=Game.CLASSES[g.s.c2]||{},fm=(g.fusionMods&&g.fusionMods())||{};
+ var big=mvs().map(function(m){return m.id;});
+ L={stage:st,e:E,st:g.stats(),hp:0,ehp:E.hp,t:0,cds:{},buff:1,dot:0,done:false,win:false,next:performance.now()+350,big:big,
+  rot:g.s.equipped.map(sk).filter(function(k){return k&&big.indexOf(k.id)<0;}),
+  pas:{dodge:C1.dodge||C2.dodge||0,ward:(C1.ward||0)+(C2.ward||0)+(fm.ward||0)},hm:fm.heal||1,cm:g.activeCombos().reduce(function(m,c){return m*c.mult;},1)};
+ E.hp=Math.round(E.hp*HPX);E.atk=Math.max(1,Math.round(E.atk*ATX));L.ehp=E.hp;L.hp=L.st.hp;hpNow=L.st.hp;ehpNow=E.hp;var bd=Math.max(floorD(L.st),Math.round(L.st.atk-E.def)),est=Math.max(1,Math.ceil(E.hp/bd));L.est=est;L.gap=Math.max(150,Math.min(2200,(3800-est*900)/est));L.next=performance.now()+600;
+ big.forEach(function(id){var k=sk(id);if(k&&!(cds[id]>0))cds[id]=0;if(k&&cds[id]>cdMs(k))cds[id]=cdMs(k);});
+ return r;};
+var prevHold=root.battleHold;root.battleHold=function(){if(L&&!L.fin)return true;return typeof prevHold==='function'?prevHold():false;};
+function push(e,front){if(front)queue.unshift(e);else queue.push(e);}
+function end(){if(L.ehp<=0||L.hp<=0||L.t>=60){L.done=true;L.win=L.ehp<=0&&L.hp>0;}}
+/* one auto turn: rotation skill or basic attack, poison tick, foe swing */
+function turn(){var st=L.st,e=L.e;L.t++;var avail=L.rot.filter(function(k){return !(L.cds[k.id]>0)&&unl(k.id);}),pick=null;
+ if(L.hp<st.hp*0.4)pick=avail.filter(function(k){return k.kind==='heal';})[0];
+ if(!pick&&L.t===1)pick=avail.filter(function(k){return k.kind==='buff';})[0];
+ if(!pick&&!L.dot)pick=avail.filter(function(k){return k.kind==='dot';})[0];
+ if(!pick)pick=avail.filter(function(k){return k.kind!=='heal'&&k.kind!=='buff';}).sort(function(a,b){return b.pow-a.pow;})[0];
+ var dmg=0;if(pick){L.cds[pick.id]=pick.cd+1;
+  if(pick.kind==='heal'){var h=Math.round(st.hp*pick.pow*lvOf(pick)*L.hm);L.hp=Math.min(st.hp,L.hp+h);push({who:'hero',skill:pick.name,heal:h});}
+  else if(pick.kind==='buff'){L.buff+=0.25;push({who:'hero',skill:pick.name,buff:L.buff});}
+  else if(pick.kind==='dot'){L.dot=Math.round(st.atk*pick.pow*lvOf(pick)*L.cm);push({who:'hero',skill:pick.name,dot:L.dot});}
+  else dmg=Math.max(floorD(st),Math.round(st.atk*pick.pow*lvOf(pick)*L.buff*L.cm-e.def));}
+ else dmg=Math.max(floorD(st),Math.round(st.atk*L.buff-e.def));
+ if(dmg){L.ehp-=dmg;push({who:'hero',skill:pick?pick.name:'Attack',dmg:dmg});}
+ if(L.dot&&L.ehp>0){L.ehp-=L.dot;push({who:'dot',dmg:L.dot});}
+ Object.keys(L.cds).forEach(function(k){L.cds[k]--;});
+ if(L.ehp>0){var ed=Math.max(1,Math.round(Game.defHit(e.atk,st.def)*(1-L.pas.ward)));if(L.pas.dodge&&g.s.lvl>=10&&L.t%L.pas.dodge===0){ed=0;push({who:'enemy',dodge:true});}else{L.hp-=ed;push({who:'enemy',dmg:ed});}}
+ end();}
+/* a tapped (or Auto) move fires right away: it jumps the queue */
+function cast(id,auto){if(!L||L.done||L.hp<=0)return false;var k=sk(id);if(!k||!unl(id)||(cds[id]||0)>0)return false;var st=L.st,e;cds[id]=cdMs(k);
+ if(k.kind==='heal'){var h=moveVal(k);L.hp=Math.min(st.hp,L.hp+h);e={who:'hero',skill:k.name,heal:h};}
+ else if(k.kind==='buff'){L.buff+=0.25;e={who:'hero',skill:k.name,buff:L.buff};}
+ else if(k.kind==='dot'){L.dot=Math.max(L.dot,moveVal(k));var d0=Math.max(floorD(st),Math.round(st.atk*0.6*L.buff-L.e.def));L.ehp-=d0;e={who:'hero',skill:k.name,dmg:d0,dot:L.dot};}
+ else{var d=moveVal(k);L.ehp-=d;e={who:'hero',skill:k.name,dmg:d};}
+ push(e,true);
+ if(L.ehp<=0){for(var i=queue.length-1;i>=0;i--){var q=queue[i];if(q.who==='enemy'){if(q.dmg)L.hp+=q.dmg;queue.splice(i,1);}else if(q.who==='dot'){L.ehp+=q.dmg;queue.splice(i,1);}}}
+ end();if(!auto){g.s.cfTapped=(g.s.cfTapped||0)+1;}
+ var b=document.querySelector('#cfmoves .cfmv[data-id="'+id+'"]');if(b){b.classList.remove('fire');void b.offsetWidth;b.classList.add('fire');}
+ try{if(root.sfx)sfx('tap');}catch(x){}return true;}
+root.CFCast=function(id){return cast(id,false);};
+function finish(){var W=L.win,lv=L;lv.fin=true;var ob=g.battle;g.battle=function(){g.battle=ob;return{win:W,turns:lv.t,enemy:lv.e,log:[],combos:g.activeCombos().map(function(c){return c.name;}),live:true};};var r;try{r=g.fight();}finally{g.battle=ob;}
+ if(r&&!r.enemy)r.enemy=lv.e;queue.res=r;L=null;}
+var last=performance.now();
+setInterval(function(){var now=performance.now(),dt=Math.min(250,now-last)*spd();last=now;
+ Object.keys(cds).forEach(function(id){if(cds[id]>0)cds[id]=Math.max(0,cds[id]-dt);});
+ if(!L||L.fin)return;if(root.cfPause)return;
+ if(AUTO&&!L.done){L.big.forEach(function(id){if((cds[id]||0)>0||!unl(id))return;var k=sk(id);if(!k)return;if(k.kind==='heal'&&L.hp>L.st.hp*0.7)return;cast(id,true);});}
+ if(strike||queue.length)return;
+ if(L.done){finish();return;}
+ if(now<L.next)return;turn();L.next=now+L.gap/spd();},50);
+/* ---------- big move buttons + Auto toggle ---------- */
+function ui(){var app=$('app');if(!app)return null;var el=$('cfmoves');if(!el){el=document.createElement('div');el.id='cfmoves';app.appendChild(el);}return el;}
+var sig='';
+function paint(){var el=ui();if(!el)return;var on=typeof tab!=='undefined'&&tab==='battle'&&g.s.picked&&!document.querySelector('#cfloss.on,#cfpath.on,#cfboss.on');el.style.display=on?'flex':'none';if(!on)return;
+ var M=mvs(),col=(CFMOVES[cls()]||{}).color||'#ffd65a',s=cls()+M.map(function(m){return m.id+(unl(m.id)?1:0);}).join()+(root.CFEs&&CFEs()?'e':'n')+AUTO;
+ if(s!==sig){sig=s;el.innerHTML=M.map(function(m){var k=sk(m.id)||{},u=unl(m.id);return '<button type=button class="cfmv'+(u?'':' lock')+'" data-id="'+m.id+'" style="--c:'+col+'"><span class=rg><span class=ic>'+(u?(root.CFIcon?CFIcon(m.ico,34):''):'&#128274;')+'</span></span><b>'+(u?T(m.name):T('Lv')+' '+Math.ceil(((k.unlock||3)-1)/2))+'</b><small></small><i class=tap>'+T('TAP!')+'</i></button>';}).join('')+'<button type=button id=cfauto class="'+(AUTO?'on':'')+'">'+T('Auto')+'<br><s>'+(AUTO?T('ON'):T('OFF'))+'</s></button>';
+  [].forEach.call(el.querySelectorAll('.cfmv'),function(b){var h=function(ev){ev.preventDefault();ev.stopPropagation();if(!cast(b.dataset.id,false)){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');}};b.addEventListener('pointerdown',h);});
+  $('cfauto').onclick=function(ev){ev.stopPropagation();AUTO=!AUTO;try{localStorage.setItem('cf_auto',AUTO?'1':'0');}catch(x){}sig='';paint();};}
+ var first=!(g.s.cfTapped>0)&&!AUTO;
+ [].forEach.call(el.querySelectorAll('.cfmv[data-id]'),function(b,i){var id=b.dataset.id,k=sk(id);if(!k||!unl(id))return;var p=1-((cds[id]||0)/cdMs(k));b.style.setProperty('--p',Math.max(0,Math.min(1,p)).toFixed(3));var rdy=p>=1&&!!L&&!L.done;b.classList.toggle('rdy',rdy);b.classList.toggle('hint',first&&rdy&&i===0);var v=L?moveVal(k):0;b.querySelector('small').textContent=v?(k.kind==='heal'?'+'+v:String(v)):'';});}
+setInterval(function(){try{paint();}catch(e){}},100);
+root.CFLive={state:function(){return L;},auto:function(v){if(v!=null){AUTO=!!v;sig='';}return AUTO;},cds:function(){return cds;}};
+})(window);
