@@ -45,7 +45,7 @@ function drawPool(){for(var i=0;i<POOL.length;i++){var p=POOL[i];if(!p.on)contin
 function stepFloats(dt){for(var i=0;i<NF.length;i++){var f=NF[i];if(!f.on)continue;f.age+=dt;if(f.age>=f.life)f.on=false;}}
 function drawFloats(){var E=window.Ease;for(var i=0;i<NF.length;i++){var f=NF[i];if(!f.on)continue;var k=Math.min(1,f.age/f.life),rise=32*E.outCubic(k),fade=k<0.6?1:Math.max(0,1-(k-0.6)/0.4),sc=1;
   if(f.big){var p=Math.min(1,f.age/(f.crit?240:180));sc=f.crit?(p<0.4?0.5+1.5*(p/0.4):2.0-0.7*((p-0.4)/0.6)):(p<0.5?1+0.6*(p/0.5):1.3-0.3*((p-0.5)/0.5));}
-  cx.save();cx.globalAlpha=fade;cx.translate(f.x,f.y0-rise);cx.scale(sc,sc);cx.font='900 '+(f.crit?42:f.big?28:20)+'px Cinzel,serif';cx.textAlign='center';cx.lineWidth=f.crit?7:5;cx.strokeStyle='#24143f';cx.strokeText(f.text,0,0);cx.fillStyle=f.c;cx.fillText(f.text,0,0);cx.restore();}
+  cx.save();cx.globalAlpha=fade;cx.translate(f.x,f.y0-rise);cx.scale(sc,sc);if(window.CFCapture)cx.globalAlpha=0;cx.font='900 '+(f.crit?42:f.big?28:20)+'px Cinzel,serif';cx.textAlign='center';cx.lineWidth=f.crit?7:5;cx.strokeStyle='#24143f';cx.strokeText(f.text,0,0);cx.fillStyle=f.c;cx.fillText(f.text,0,0);cx.restore();}
  cx.globalAlpha=1;cx.textAlign='left';}
 
 function drawStar(x,y,r,col){cx.save();cx.translate(x,y);cx.fillStyle=col;cx.beginPath();
@@ -60,7 +60,7 @@ function roundBar(x,y,w,h,p,c0,c1){p=Math.max(0,Math.min(1,p||0));cx.beginPath()
   var gr=cx.createLinearGradient(x,y,x,y+h);gr.addColorStop(0,c0);gr.addColorStop(1,c1);cx.fillStyle=gr;cx.fillRect(x,y,w,h);
   cx.fillStyle='rgba(255,255,255,.38)';cx.fillRect(x,y+2,w,(h-4)*0.45);cx.restore();}
  cx.beginPath();cx.roundRect(x,y,w,h,h/2);cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=2;cx.stroke();}
-function drawHud(e){if(tab==='home')return;var dn=duoName(),stt=stats||g.stats(),hMax=Math.max(1,stt.hp),eMax=Math.max(1,(curE&&curE.hp)||(e&&e.hp)||1);
+function drawHud(e){if(tab==='home'||window.CFCapture)return;var dn=duoName(),stt=stats||g.stats(),hMax=Math.max(1,stt.hp),eMax=Math.max(1,(curE&&curE.hp)||(e&&e.hp)||1);
  var hCur=Math.max(0,Math.round((hHP||0)*hMax)),eCur=Math.max(0,Math.round((eHP||0)*eMax));
  var done=g.campaignDone&&g.campaignDone(),stN=done&&g.stageCap?g.stageCap():((curE&&curE.stage)||g.s.stage);
  var reg=Game.REGIONS[Math.min(Game.REGIONS.length-1,Math.floor((stN-1)/10))];

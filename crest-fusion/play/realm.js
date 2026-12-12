@@ -243,7 +243,7 @@ function drawFx(){
   for(var i=nums.length-1;i>=0;i--){
     var n=nums[i];n.age+=16;if(n.age>700){nums.splice(i,1);continue;}
     var k=n.age/700;
-    var cr=n.t.indexOf('CRIT')===0,sz=cr?66*(k<0.1?0.55+4.5*k:1.0+0.2*(0.1-Math.min(k,0.1))-0.18*(k-0.1)):(42-k*10);c.globalAlpha=Math.min(1,(1-k)*1.4);c.font='900 '+sz+'px Cinzel,serif';c.textAlign='center';
+    var cr=n.t.indexOf('CRIT')===0,sz=cr?66*(k<0.1?0.55+4.5*k:1.0+0.2*(0.1-Math.min(k,0.1))-0.18*(k-0.1)):(42-k*10);c.globalAlpha=window.CFCapture?0:Math.min(1,(1-k)*1.4);c.font='900 '+sz+'px Cinzel,serif';c.textAlign='center';
     c.lineWidth=cr?9:6;c.strokeStyle='#1a0c08';c.strokeText(n.t,n.x*W,(root.YM?root.YM(n.y):n.y)*H-k*48);
     c.fillStyle=n.c;c.fillText(n.t,n.x*W,(root.YM?root.YM(n.y):n.y)*H-k*48);
   }

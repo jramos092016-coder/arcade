@@ -16,7 +16,7 @@ var PRODUCTS={starter:{price:0.99,once:true,gives:{gems:200,gold:5000,cosmetic:'
 function Game(s){this.s=Object.assign({c1:'ranger',c2:'mage',lvl:1,xp:0,gold:0,gems:0,piggy:0,piggyCap:3000,stage:1,region:0,equipped:[],skillLv:{},atkBonus:0,passDays:0,passPlus:false,cosmetics:[],purchases:[],gate:false,last:null,age:12,inv:{}},s||{});if(!this.s.equipped.length)this.s.equipped=this.unlocked().slice(0,4).map(function(k){return k.id;});}
 Game.CLASSES=CLASSES;Game.SKILLS=SK;Game.COMBOS=COMBOS;Game.REGIONS=REGIONS;Game.MERCHANT=MERCHANT;Game.PRODUCTS=PRODUCTS;
 var P=Game.prototype;
-P.stats=function(){var a=CLASSES[this.s.c1],b=CLASSES[this.s.c2],L=this.s.lvl;return{hp:Math.round((a.hp+b.hp)/2*Math.pow(1.07,L-1)),atk:Math.round((a.atk+b.atk)/2*Math.pow(1.065,L-1)*(1+this.s.atkBonus)),def:Math.round((a.def+b.def)/2*Math.pow(1.05,L-1))};};
+P.stats=function(){var a=CLASSES[this.s.c1],b=CLASSES[this.s.c2],L=this.s.lvl,hs8=Game.HSTAT&&Game.HSTAT[this.s.hero];if(hs8){a=hs8;b=hs8;}return{hp:Math.round((a.hp+b.hp)/2*Math.pow(1.07,L-1)),atk:Math.round((a.atk+b.atk)/2*Math.pow(1.065,L-1)*(1+this.s.atkBonus)),def:Math.round((a.def+b.def)/2*Math.pow(1.05,L-1))};};
 P.unlocked=function(){var s=this.s;return SK.filter(function(k){return (k.cls===s.c1||k.cls===s.c2)&&k.unlock<=s.lvl*2+1;});};
 P.equip=function(ids){if(ids.length>6)return false;var u=this.unlocked().map(function(k){return k.id;});if(!ids.every(function(i){return u.indexOf(i)>=0;}))return false;this.s.equipped=ids.slice();return true;};
 P.activeCombos=function(){var tags=this.s.equipped.map(function(i){return SK.filter(function(k){return k.id===i;})[0].tag;});return COMBOS.filter(function(c){return tags.indexOf(c.a)>=0&&tags.indexOf(c.b)>=0;});};

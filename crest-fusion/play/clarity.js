@@ -234,12 +234,15 @@ root.runBattle=function(){if(!liveOK()){L=null;return prevRB.apply(this,argument
  L={taps:0,au:0,stage:st,e:E,st:g.stats(),hp:0,ehp:E.hp,t:0,cds:{},buff:1,dot:0,done:false,win:false,next:performance.now()+350,big:big,
   rot:g.s.equipped.map(sk).filter(function(k){return k&&big.indexOf(k.id)<0;}),
   pas:{dodge:C1.dodge||C2.dodge||0,ward:(C1.ward||0)+(C2.ward||0)+(fm.ward||0)},hm:fm.heal||1,cm:g.activeCombos().reduce(function(m,c){return m*c.mult;},1)};
- E.hp=Math.round(E.hp*HPX);E.atk=Math.max(1,Math.round(E.atk*ATX));L.ehp=E.hp;L.hp=L.st.hp;hpNow=L.st.hp;ehpNow=E.hp;var bd=Math.max(floorD(L.st),Math.round(L.st.atk-E.def)),est=Math.max(1,Math.ceil(E.hp/bd));var bs=!!E.boss,lo=bs?8:5,hi=bs?22:11,TT=est<lo?lo:(est>hi?hi+(est-hi)*0.3:est),ff=TT/est;if(Math.abs(ff-1)>0.02){E.hp=Math.max(1,Math.round(E.hp*ff));E.atk=Math.max(1,Math.round(E.atk*Math.pow(1/ff,0.4)));L.ehp=E.hp;ehpNow=E.hp;est=TT;}L.est=est;L.gap=Math.max(150,Math.min(2200,(3800-est*900)/est));L.next=performance.now()+600;
+ var X8=root.CF8;L.hs=X8&&X8.hs();L.fel=X8?X8.foeEl(st):'';L.mh=X8?X8.mult(L.hs&&L.hs.el,L.fel):1;L.mf=X8?X8.mult(L.fel,L.hs&&L.hs.el):1;L.cm*=L.mh;L.hits=0;L.pz=0;L.burn=0;L.burnT=0;L.blind=0;L.reb=0;L.mx=0;E.hp=Math.round(E.hp*HPX);E.atk=Math.max(1,Math.round(E.atk*ATX));L.ehp=E.hp;L.hp=L.st.hp;hpNow=L.st.hp;ehpNow=E.hp;var bd=Math.max(floorD(L.st),Math.round(L.st.atk-E.def)),est=Math.max(1,Math.ceil(E.hp/bd));var bs=!!E.boss,lo=bs?8:4,hi=bs?22:7,TT=est<lo?lo:(est>hi?hi+(est-hi)*(bs?0.3:0.2):est),ff=TT/est;if(Math.abs(ff-1)>0.02){E.hp=Math.max(1,Math.round(E.hp*ff));E.atk=Math.max(1,Math.round(E.atk*Math.pow(1/ff,0.4)));L.ehp=E.hp;ehpNow=E.hp;est=TT;}if(X8&&X8.foeMod)X8.foeMod(st,E);L.ehp=E.hp;ehpNow=E.hp;L.mx=E.hp;L.est=est;L.gap=Math.max(150,Math.min(2200,(3800-est*900)/est))*(L.hs?Math.sqrt(9/L.hs.spd):1);L.next=performance.now()+600;
  big.forEach(function(id){var k=sk(id);if(k&&!(cds[id]>0))cds[id]=0;if(k&&cds[id]>cdMs(k))cds[id]=cdMs(k);});
  return r;};
 var prevHold=root.battleHold;root.battleHold=function(){if(L&&!L.fin)return true;return typeof prevHold==='function'?prevHold():false;};
 function push(e,front){if(front)queue.unshift(e);else queue.push(e);}
-function end(){if(L.ehp<=0||L.hp<=0||L.t>=60){L.done=true;L.win=L.ehp<=0&&L.hp>0;}}
+function crit(d){var h=L&&L.hs;if(!h||!d)return d;var c=Math.random()<h.crit;if(c){d=Math.round(d*(h.id==='griffin'?1.75:1.5));L.lastCrit=1;try{if(root.addTrauma)addTrauma(0.35);}catch(x){}}else L.lastCrit=0;if(h.id==='thunderbird'&&Math.random()<0.3)d=Math.round(d*1.5);if(h.id==='manticore')L.pz=Math.min(3,L.pz+1);if(h.id==='kitsune'){L.burn=Math.round(L.st.atk*0.15*L.mh);L.burnT=3;}if(h.id==='chupacabra'){L.hp=Math.min(L.st.hp,L.hp+Math.round(d*0.15));}return d;}
+function pas(){var h=L.hs;if(!h)return;if(h.id==='dryad'&&L.hp>0)L.hp=Math.min(L.st.hp,L.hp+Math.round(L.st.hp*0.04));var x=0;if(L.pz)x+=L.pz*Math.min(Math.round(L.mx*0.03),Math.round(L.st.atk*1.2));if(L.burnT>0){x+=L.burn;L.burnT--;}if(x&&L.ehp>0){L.ehp-=x;push({who:'dot',dmg:x});}}
+function foeDmg(ed){var h=L.hs;ed=ed*L.mf;if(h){if(h.id==='minotaur')ed*=L.hits<3?0.8:0.9;if(h.id==='yeti')ed*=0.9;if(h.id==='kraken'){if(L.blind){L.blind=0;L.hits++;return 0;}if(Math.random()<0.25)L.blind=1;}}L.hits++;return Math.max(1,Math.round(ed));}
+function end(){if(L.hp<=0&&L.hs&&L.hs.id==='phoenix'&&!L.reb&&L.ehp>0){L.reb=1;L.hp=Math.round(L.st.hp*0.3);push({who:'hero',skill:'Rebirth',heal:L.hp});}if(L.ehp<=0||L.hp<=0||L.t>=60){L.done=true;L.win=L.ehp<=0&&L.hp>0;}}
 /* one auto turn: rotation skill or basic attack, poison tick, foe swing */
 function turn(){var st=L.st,e=L.e;L.t++;var avail=L.rot.filter(function(k){return !(L.cds[k.id]>0)&&unl(k.id);}),pick=null;
  if(L.hp<st.hp*0.4)pick=avail.filter(function(k){return k.kind==='heal';})[0];
@@ -252,17 +255,17 @@ function turn(){var st=L.st,e=L.e;L.t++;var avail=L.rot.filter(function(k){retur
   else if(pick.kind==='dot'){L.dot=Math.round(st.atk*pick.pow*lvOf(pick)*L.cm);push({who:'hero',skill:pick.name,dot:L.dot});}
   else dmg=Math.max(floorD(st),Math.round(st.atk*pick.pow*lvOf(pick)*L.buff*L.cm-e.def));}
  else dmg=Math.max(floorD(st),Math.round(st.atk*L.buff-e.def));
- if(dmg){L.ehp-=dmg;push({who:'hero',skill:pick?pick.name:'Attack',dmg:dmg});}
+ if(dmg){dmg=crit(dmg);L.ehp-=dmg;push({who:'hero',skill:pick?pick.name:'Attack',dmg:dmg,crit:L.lastCrit});}pas();
  if(L.dot&&L.ehp>0){L.ehp-=L.dot;push({who:'dot',dmg:L.dot});}
  Object.keys(L.cds).forEach(function(k){L.cds[k]--;});
- if(L.ehp>0){var ed=Math.max(1,Math.round(Game.defHit(e.atk,st.def)*(1-L.pas.ward)*(L.slow>0?0.5:1)));if(L.slow>0)L.slow--;if(L.pas.dodge&&g.s.lvl>=10&&L.t%L.pas.dodge===0){ed=0;push({who:'enemy',dodge:true});}else{L.hp-=ed;push({who:'enemy',dmg:ed});}}
+ if(L.ehp>0){var ed=Math.max(1,Math.round(Game.defHit(e.atk,st.def)*(1-L.pas.ward)*(L.slow>0?0.5:1)));if(L.slow>0)L.slow--;ed=foeDmg(ed);if(!ed||(L.pas.dodge&&g.s.lvl>=10&&L.t%L.pas.dodge===0)){ed=0;push({who:'enemy',dodge:true});}else{L.hp-=ed;push({who:'enemy',dmg:ed});}}
  end();}
 /* a tapped (or Auto) move fires right away: it jumps the queue */
 function cast(id,auto){if(!L||L.done||L.hp<=0)return false;var k=sk(id);if(!k||!unl(id)||(cds[id]||0)>0)return false;var st=L.st,e;cds[id]=cdMs(k);if(auto)L.au=1;else L.taps=(L.taps||0)+1;
  if(k.kind==='heal'){var h=moveVal(k);L.hp=Math.min(st.hp,L.hp+h);e={who:'hero',skill:k.name,heal:h};}
  else if(k.kind==='buff'){L.buff+=0.25;e={who:'hero',skill:k.name,buff:L.buff};}
  else if(k.kind==='dot'){L.dot=Math.max(L.dot,moveVal(k));var d0=Math.max(floorD(st),Math.round(st.atk*0.6*L.buff-L.e.def));L.ehp-=d0;e={who:'hero',skill:k.name,dmg:d0,dot:L.dot};}
- else{var d=moveVal(k);L.ehp-=d;e={who:'hero',skill:k.name,dmg:d};}
+ else{var d=crit(moveVal(k));L.ehp-=d;e={who:'hero',skill:k.name,dmg:d,crit:L.lastCrit};}
  var mv0=mvs().filter(function(m){return m.id===id;})[0];if(mv0&&mv0.eff==='slow')L.slow=3;if(mv0&&mv0.eff==='drain'&&e.dmg){e.heal=Math.round(e.dmg*0.5);L.hp=Math.min(st.hp,L.hp+e.heal);}
  push(e,true);
  if(L.ehp<=0){for(var i=queue.length-1;i>=0;i--){var q=queue[i];if(q.who==='enemy'){if(q.dmg)L.hp+=q.dmg;queue.splice(i,1);}else if(q.who==='dot'){L.ehp+=q.dmg;queue.splice(i,1);}}}
@@ -335,12 +338,12 @@ function hm(){var id=g.s.hero,cls=Game.MYTHIC[id]&&Game.MYTHIC[id].cls;return (M
 /* extra icons */
 var oIc=root.CFIcon;
 /* ---------- hero collection ---------- */
-var ORDER=['minotaur','griffin','dryad','kitsune','yeti','manticore','kraken','chupacabra','thunderbird','phoenix'];
+var ORDER=['minotaur','dryad','yeti','kraken','griffin','kitsune','manticore','chupacabra','phoenix','thunderbird'];
   function lockedList(){var r=g.s.roster||{};return ORDER.filter(function(i){return !r[i];});}
 Object.keys(Game.MYTHIC).forEach(function(k){delete Game.MYTHIC[k].unlock;});
-function ensure(){var s=g.s;s.roster=s.roster||{};if(s.cfBoss==null){s.cfBoss=Math.min(6,Math.floor(((s.stage||1)-1)/10));for(var i=0;i<s.cfBoss;i++){var q=lockedList()[0];if(q)g.earnHero(q);}}if(s.hero&&s.roster[s.hero]){s.roster[s.hero].lvl=s.lvl;s.roster[s.hero].xp=s.xp;}}
-function unlockText(id){var n=lockedList().indexOf(id)+1;if(n<1)n=1;return n<=3?T('Beat the Chapter {0} boss',n):T('Beat the Chapter 3 boss again (win #{0})',n);}
-var oFight=P.fight;P.fight=function(){var r=oFight.apply(this,arguments);try{if(r&&r.win&&r.enemy&&r.enemy.boss&&!r.bonus_stub){var s=this.s;s.cfBoss=(s.cfBoss||0)+1;var id=lockedList()[0];if(id&&this.earnHero(id)){r.newHero=id;}}}catch(e){}return r;};
+function ensure(){var s=g.s;s.roster=s.roster||{};if(s.cfBoss==null){s.cfBoss=0;}if(!s.cf8g&&root.CF8&&s.picked){s.cf8g=1;CF8.grantDue();}if(s.hero&&s.roster[s.hero]){s.roster[s.hero].lvl=s.lvl;s.roster[s.hero].xp=s.xp;}}
+function unlockText(id){return root.CF8?CF8.lockText(id):'';}
+var oFight=P.fight;P.fight=function(){var r=oFight.apply(this,arguments);try{if(r&&r.win&&r.enemy&&r.enemy.boss&&!r.bonus_stub){this.s.cfBoss=(this.s.cfBoss||0)+1;}if(r&&r.win&&!r.bonus_stub&&root.CF8){CF8.onWin(r);}}catch(e){}return r;};
 function heroName(id){var h=Game.MYTHIC[id];return T(h.name);}
 function switchHero(id){var s=g.s;if(!s.roster||!s.roster[id]||id===s.hero)return false;ensure();var cur=s.hero;if(cur&&s.roster[cur]){s.roster[cur].lvl=s.lvl;s.roster[cur].xp=s.xp||0;}
  if(!g.setLead(id))return false;s.lvl=s.roster[id].lvl||1;s.xp=s.roster[id].xp||0;try{save();}catch(e){}curHero='';applyHero();try{ui();}catch(e){}return true;}
@@ -349,17 +352,17 @@ function heroesUI(){var app=$('app'),el=$('cfheroes');if(!el){el=document.create
  var ids=Object.keys(Game.MYTHIC),own=ids.filter(function(k){return g.s.roster[k];}).length;
  var cards=ids.map(function(id){var h=Game.MYTHIC[id],r=g.s.roster[id],act=g.s.hero===id,mv=HM[id].m.map(function(x){return T(x[1]);}).join(' · ');
   var lv=r?(act?g.s.lvl:r.lvl||1):0;
-  return '<div class="hc'+(r?'':' lk')+(act?' act':'')+'" data-id="'+id+'" style="--c:'+HM[id].c+'"><img src="assets/hero_m_'+id+'.png" alt=""><b>'+(r?heroName(id):'???')+'</b>'+(r?'<span class=lv>Lv '+lv+'</span><small>'+T(h.role)+'</small><small class=mv>'+mv+'</small>'+(act?'<i class=on>'+T('Active')+'</i>':'<button type=button class=sw>'+T('Switch')+'</button>'):'<small class=lkt>'+unlockText(id)+'</small>')+'</div>';}).join('');
+  return '<div class="hc'+(r?'':' lk')+(act?' act':'')+'" data-id="'+id+'" style="--c:'+HM[id].c+'"><img src="assets/hero_m_'+id+'.png" alt=""><b>'+(r?heroName(id):'???')+'</b>'+(r?'<span class=lv>Lv '+lv+'</span><small class=h8>'+(root.CF8?CF8.card(id):T(h.role))+'</small><small class=mv>'+mv+'</small>'+(act?'<i class=on>'+T('Active')+'</i>':'<button type=button class=sw>'+T('Switch')+'</button>'):'<small class=lkt>'+unlockText(id)+'</small>')+'</div>';}).join('');
  el.innerHTML='<div class=hd><b>'+T('Hero collection')+'</b><span>'+own+' / '+ids.length+'</span><button type=button id=cfhx>'+T('Close')+'</button></div><div class=gr>'+cards+'</div>';
  el.style.display='block';$('cfhx').onclick=function(){el.style.display='none';};
  [].forEach.call(el.querySelectorAll('.sw'),function(b){b.onclick=function(){if(switchHero(b.parentNode.dataset.id)){heroesUI();}};});}
-root.CFHeroes=heroesUI;
+root.CFHeroes=heroesUI;root.CFReveal=function(id){reveal(id);};
 function nextHero(){return lockedList()[0]||null;}
 function bar(){var app=$('app');if(!app)return;var b=$('cfhb');if(!b){b=document.createElement('button');b.id='cfhb';b.type='button';b.onclick=function(e){e.stopPropagation();heroesUI();};app.appendChild(b);var n=document.createElement('div');n.id='cfnh';app.appendChild(n);}
  var home=typeof tab!=='undefined'&&tab==='battle'&&g.s.picked&&!document.body.classList.contains('cfov'),nx=nextHero();b.style.display=home?'block':'none';ensure();var own=Object.keys(g.s.roster||{}).length;b.textContent=T('Heroes')+' '+own+'/10';
  var nn=$('cfnh');nn.style.display=(home&&nx)?'block':'none';if(nx)nn.textContent=T('Next hero: {0}',heroName(nx))+' · '+unlockText(nx);}
 function reveal(id){root.cfPause=true;var app=$('app'),el=$('cfreveal');if(!el){el=document.createElement('div');el.id='cfreveal';app.appendChild(el);}var h=Game.MYTHIC[id];
- el.innerHTML='<div class=bx style="--c:'+HM[id].c+'"><div class=nh>'+T('NEW HERO!')+'</div><img src="assets/hero_m_'+id+'.png" alt=""><b>'+heroName(id)+'</b><small>'+T(h.role)+'</small><small class=mv>'+HM[id].m.map(function(x){return T(x[1]);}).join(' · ')+'</small><div class=bt><button type=button id=cfrs>'+T('Switch now')+'</button><button type=button id=cfrl>'+T('Later')+'</button></div></div>';
+ el.innerHTML='<div class=bx style="--c:'+HM[id].c+'"><div class=nh>'+T('NEW HERO!')+'</div><img src="assets/hero_m_'+id+'.png" alt=""><b>'+heroName(id)+'</b><small>'+(root.CF8&&CF8.HS[id]?CF8.elIcon(CF8.HS[id].el,14)+' '+CF8.T(CF8.HS[id].role)+' · '+CF8.T(CF8.HS[id].el):T(h.role))+'</small><small class=mv>'+HM[id].m.map(function(x){return T(x[1]);}).join(' · ')+'</small><div class=bt><button type=button id=cfrs>'+T('Switch now')+'</button><button type=button id=cfrl>'+T('Later')+'</button></div></div>';
  el.style.display='flex';try{if(root.sfx)sfx('level');if(root.confetti)confetti(195,300,60);}catch(e){}
  $('cfrl').onclick=function(){el.style.display='none';root.cfPause=false;};$('cfrs').onclick=function(){el.style.display='none';root.cfPause=false;switchHero(id);};}
 /* ---------- gear ---------- */
@@ -444,7 +447,7 @@ setInterval(function(){try{applyHero();ensure();bar();}catch(e){}},250);
 (function(root){
 var $=function(i){return document.getElementById(i);};
 function es(){try{return !!(root.CFEs&&CFEs());}catch(e){return false;}}
-var ESS={'Shop':'Tienda','Close':'Cerrar','Deals':'Ofertas','Everything here is optional. Nothing is random. Levels and bosses are never locked behind a purchase.':'Todo aquí es opcional. Nada es aleatorio. Los niveles y jefes nunca se bloquean con una compra.',
+var ESS={'Weekly Bundle':'Paquete semanal','Weekly Bundle Plus':'Paquete semanal Plus','Look of the Week':'Look de la semana','Shop':'Tienda','Close':'Cerrar','Deals':'Ofertas','Everything here is optional. Nothing is random. Levels and bosses are never locked behind a purchase.':'Todo aquí es opcional. Nada es aleatorio. Los niveles y jefes nunca se bloquean con una compra.',
 'Free daily gift':'Regalo diario gratis','Claim':'Reclamar','Back tomorrow':'Vuelve mañana','Daily Deal':'Oferta del día','Resets Monday':'Se renueva el lunes','Owned':'Tuyo','Limit reached':'Límite alcanzado','Hero\'s Stipend':'Estipendio del héroe','Season Style Pass':'Pase de estilo','Gem Pouches':'Bolsas de gemas','Looks and extras':'Looks y extras','Coming later':'Próximamente','Not for sale yet':'Aún no se vende','Weekly Gold Chest':'Cofre de oro semanal','Weekly Hero Kit':'Kit de héroe semanal','Weekly Style Crate':'Caja de estilo semanal','Moon Ninja Outfit':'Traje Ninja Lunar','Sky Pirate Outfit':'Traje Pirata del Cielo','Raincoat Pet Skin':'Piel Impermeable de mascota','Welcome Pack Plus':'Paquete de bienvenida Plus','Supporter Pack':'Paquete de apoyo','Storm Coast Chapter':'Capítulo Costa Tormenta','Have an unlock code?':'¿Tienes un código de desbloqueo?','Redeem':'Canjear','Restore purchases':'Restaurar compras','Checkout is coming soon':'El pago llegará pronto','Nothing was charged.':'No se cobró nada.','That code is not valid for this item.':'Ese código no es válido para este artículo.','gems':'gemas','gold':'oro','Pack of':'Paquete de','Active':'Activo','Buy':'Comprar','day':'día','days':'días','left':'restantes','Claim all':'Reclamar todo','Delivered!':'¡Entregado!'};
 function T(s){return (es()&&ESS[s])||s;}
 var CFG={
@@ -534,7 +537,10 @@ var CFPay=root.CFPay={
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function nm(it){return T(it.name);}
 function fmt(n){return Game.fmt?Game.fmt(n):String(n);}
-function row(o){return '<div class="srow'+(o.cls?' '+o.cls:'')+'"><img src="assets/shop_'+o.art+'.webp" alt="" width=64 height=64><div class=st><b>'+esc(o.title)+'</b><small>'+(o.text||'')+'</small>'+(o.extra||'')+'</div><div class=sb>'+o.btn+'</div></div>';}
+var TXS={'Hero Scarf look, Bandana pet skin and 100 gems.':'Look Bufanda de Héroe, aspecto Pañuelo para mascota y 100 gemas.','One time.':'Una sola vez.','Moon Ninja and Sky Pirate outfits, Raincoat pet skin, Supporter badge and title.':'Trajes Ninja Lunar y Pirata del Cielo, aspecto Impermeable para mascota, insignia y título de Mecenas.','A hero look.':'Un look de héroe.','No stats.':'Sin estadísticas.','A pet look.':'Un look de mascota.','Starlight Regalia outfit, Starlight pet skin, Stylist title and a Claim-all button for daily quests.':'Traje Gala Estelar, aspecto Estelar para mascota, título de Estilista y botón Reclamar todo para misiones diarias.','Looks and convenience only.':'Solo looks y comodidad.','No power, no timer.':'Sin poder, sin temporizador.','An optional bonus island with 10 side stages and a boss.':'Una isla extra opcional con 10 etapas y un jefe.','Still being built, so it cannot be bought yet.':'Aún se está construyendo, así que todavía no se puede comprar.','1 per day.':'1 por día.','1 per week.':'1 por semana.','New deal at midnight.':'Nueva oferta a medianoche.','Resets Monday.':'Se reinicia el lunes.','Flat rate: more gems cost more, nothing else changes.':'Precio fijo: más gemas cuestan más, nada más cambia.','Gems buy looks, the merchant cape and the daily-capped Supply Depot.':'Las gemas compran looks, la capa del mercader y el Depósito diario con límite.','Hidden when you own the look.':'Se oculta si ya tienes el look.','New bundles Monday.':'Nuevos paquetes el lunes.','Missing a day costs nothing.':'Faltar un día no cuesta nada.','It does not renew.':'No se renueva.','Missed days stay claimable.':'Los días perdidos se pueden reclamar.'};
+function tx(t){if(!t||!(root.CFEs&&CFEs()))return t||'';t=t.replace(/[^.]+\./g,function(x){var k=x.trim();return TXS[k]?(x.match(/^\s*/)[0]+TXS[k]):x;}).replace(/Weekly Bundle Plus/g,'Paquete semanal Plus').replace(/Weekly Bundle/g,'Paquete semanal');t=t.replace(/ pet skin \+ /g,' (aspecto de mascota) + ').replace(/(\d+) gems/g,'$1 gemas').replace(/([\d,.]+) gold/g,'$1 oro').replace(/(\d+) pet treats/g,'$1 premios').replace(/ a day for (\d+) days\./,' al día durante $1 días.').replace(/Free players earn (\d+) gemas a day, so this adds about (\d+)% more gems, not a multiple\./,'Los jugadores gratis ganan $1 gemas al día; esto añade un $2% más, no un múltiplo.').replace(/^Day (\d+) of (\d+): /,'Día $1 de $2: ').replace("This month's calendar is complete.",'El calendario de este mes está completo.');
+return t.replace(/Bought separately: \$([\d.]+)\./g,'Por separado: $$$1.').replace(/About ([\d.]+)x the gems per dollar of the \$([\d.]+) Gem Pouch\./g,'Unas $1x gemas por dólar frente a la Bolsa de Gemas de $$$2.').replace(/About ([\d.]+) days of free gems\./g,'Unos $1 días de gemas gratis.').replace(/About ([\d.]+)% more than free play\./g,'Un $1% más que jugando gratis.').replace(/[^.]+\./g,function(x){var k=x.trim();return TXS[k]?(x.match(/^\s*/)[0]+TXS[k]):x;});}
+function row(o){o.text=tx(o.text);o.title=tx(o.title);return '<div class="srow'+(o.cls?' '+o.cls:'')+'"><img src="assets/shop_'+o.art+'.webp" alt="" width=64 height=64><div class=st><b>'+esc(o.title)+'</b><small>'+(o.text||'')+'</small>'+(o.extra||'')+'</div><div class=sb>'+o.btn+'</div></div>';}
 function buyBtn(it){return '<button type=button class=sbuy data-buy="'+it.id+'">'+usd(it.price)+'</button>';}
 function contents(it){var a=[];if(it.gems)a.push(fmt(it.gems)+' '+T('gems'));if(it.gold)a.push(fmt(it.gold)+' '+T('gold'));if(it.treats)a.push(it.treats+' pet treats');(it.cos||[]).forEach(function(c){a.push(c);});return a.join(' + ');}
 function gpd(it){var base=CFG.pouchRef;var mine=it.gems/it.price,ref=base.gems/base.price;return 'About '+(Math.round(mine/ref*10)/10)+'x the gems per dollar of the $'+base.price.toFixed(2)+' Gem Pouch.';}
@@ -563,7 +569,7 @@ function build(){var e=ent(),h='',sp=stip();
  h+=row({art:'stipend',title:T(st.name),text:stx,btn:sb});
  h+='<h3>'+T('Looks and extras')+'</h3>';
  CFG.items.filter(function(i){return i.sec==='pass'||i.sec==='looks';}).sort(function(a,b){return (a.sec==='pass'?0:1)-(b.sec==='pass'?0:1);}).forEach(function(it){var own=e.own[it.id];h+=row({art:it.art,title:nm(it),text:it.text,btn:own?'<em>'+T('Owned')+'</em>':buyBtn(it)});});
- h+='<h3>'+T('Gem Pouches')+'</h3><p class=sintro>Flat rate: more gems cost more, nothing else changes. Gems buy looks, the merchant cape and the daily-capped Supply Depot.</p>';
+ h+='<h3>'+T('Gem Pouches')+'</h3><p class=sintro>'+tx('Flat rate: more gems cost more, nothing else changes. Gems buy looks, the merchant cape and the daily-capped Supply Depot.')+'</p>';
  CFG.items.filter(function(i){return i.sec==='gems';}).forEach(function(it){var days=Math.round(it.gems/CFG.freeGemsPerDay*10)/10;h+=row({art:'gems',title:fmt(it.gems)+' '+T('gems'),text:'About '+days+' days of free gems.',btn:buyBtn(it)});});
  h+='<h3>'+T('Coming later')+'</h3>';
  CFG.items.filter(function(i){return i.soon;}).forEach(function(it){h+=row({art:it.art,title:nm(it),text:it.text,btn:'<em>'+T('Not for sale yet')+'</em>',cls:'soon'});});
@@ -592,4 +598,223 @@ function bar(){var app=$('app');if(!app)return;var b=$('cfsb');if(!CFPay.storeVi
  var home=typeof tab!=='undefined'&&tab==='battle'&&g.s.picked&&!document.body.classList.contains('cfov')&&!root.cfPause;b.style.display=home?'block':'none';
  var gs=signState(),sp=stip(),dot=(gs&&!gs.claimed&&gs.next)||(sp&&sp.can);b.textContent=T('Shop')+(dot?' •':'');}
 setInterval(function(){try{petLooks();bar();if(g&&g.s&&g.s.picked&&!root.__cfEntInit){root.__cfEntInit=1;applyEnt();}}catch(e){}},400);
+})(window);
+
+
+/* ===== Crest Fusion 2.8.0: per-hero stats, elements, unlocks (PLAN-2.8.md §4) ===== */
+(function(root){
+if(!root.g||!root.Game)return;
+var P=Game.prototype;
+var HS={
+ minotaur:{role:'Tank',el:'Earth',hp:190,atk:15,def:9,spd:6,crit:0.05,pas:'Stone Hide: takes 10% less damage, 20% less for the first 3 hits'},
+ dryad:{role:'Healer',el:'Nature',hp:150,atk:12,def:7,spd:8,crit:0.05,pas:'Living Grove: heals 4% of max HP each turn'},
+ yeti:{role:'Bruiser',el:'Ice',hp:170,atk:18,def:8,spd:7,crit:0.08,pas:'Frostbite: slowed foes hit 10% softer'},
+ kraken:{role:'Tank',el:'Tide',hp:180,atk:16,def:10,spd:5,crit:0.05,pas:'Ink Guard: when hit, 25% chance the next hit misses'},
+ griffin:{role:'Damage',el:'Sky',hp:110,atk:26,def:4,spd:12,crit:0.20,pas:'Keen Talons: critical hits deal 1.75x'},
+ manticore:{role:'Damage',el:'Venom',hp:115,atk:24,def:5,spd:10,crit:0.15,pas:'Venom: hits poison the foe, up to 3 stacks'},
+ chupacabra:{role:'Bruiser',el:'Shadow',hp:135,atk:22,def:6,spd:11,crit:0.18,pas:'Blood Drain: heals 15% of the damage it deals'},
+ thunderbird:{role:'Area',el:'Storm',hp:115,atk:22,def:4,spd:12,crit:0.12,pas:'Chain Lightning: 30% chance a hit deals +50%'},
+ kitsune:{role:'Area',el:'Foxfire',hp:120,atk:23,def:5,spd:11,crit:0.12,pas:'Foxfire: hits burn for 15% ATK a turn, 3 turns'},
+ phoenix:{role:'Support',el:'Flame',hp:145,atk:15,def:7,spd:9,crit:0.06,pas:'Rebirth: once per fight, rises at 30% HP'}};
+Object.keys(HS).forEach(function(k){HS[k].id=k;});
+Game.HSTAT=HS;
+try{Object.keys(Game.ROLE_MULT||{}).forEach(function(k){Game.ROLE_MULT[k]={hp:1,atk:1,def:1};});}catch(e){}
+Game.weaponOwner=function(){return 'c1';};
+var GRP={Earth:0,Nature:0,Tide:1,Ice:1,Flame:2,Foxfire:2,Storm:3,Sky:3,Venom:4,Shadow:4};
+var BEATS={0:[1],1:[2],2:[0,4],3:[1],4:[3]};
+function mult(a,d){if(!a||!d||GRP[a]==null||GRP[d]==null)return 1;var A=GRP[a],D=GRP[d];if(BEATS[A].indexOf(D)>=0)return 1.2;if(BEATS[D].indexOf(A)>=0)return 0.85;return 1;}
+var FE=[['Nature','Nature','Earth','Earth','Earth','Tide','Tide','Earth','Nature','Tide'],['Nature','Venom','Shadow','Nature','Venom','Earth','Shadow','Nature','Venom','Nature'],['Flame','Earth','Tide','Flame','Storm','Tide','Flame','Earth','Storm','Tide']];
+function foeEl(st){var c=Math.floor((st-1)/10),i=(st-1)%10;return (FE[c%3]||FE[0])[i];}
+var ELC={Earth:'#c8a060',Nature:'#7dff9a',Tide:'#5ab8ff',Ice:'#bff2ff',Flame:'#ff7a3a',Foxfire:'#ffb84a',Storm:'#9aa8ff',Sky:'#ffe08a',Venom:'#a6ff4a',Shadow:'#c46bff'};
+var ELP={0:'<path d="M12 3C7 9 5 12 5 15a7 7 0 0014 0c0-3-2-6-7-12z"/>',1:'<path d="M12 2l2 6 6 1-5 4 2 7-5-4-5 4 2-7-5-4 6-1z"/>',2:'<path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-7 0 3 1 4 2 4 0-4 1-6 1-9z"/>',3:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',4:'<path d="M12 3a8 8 0 00-8 8v3h3v4h10v-4h3v-3a8 8 0 00-8-8z"/>'};
+function elIcon(el,s){var c=ELC[el]||'#fff';return '<svg class=el8 width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="'+c+'" stroke="#1a0c2a" stroke-width="1.4" aria-hidden="true">'+(ELP[GRP[el]]||'')+'</svg>';}
+/* unlocks: stage wins and story missions; never bought, never random */
+var UNL={dryad:{st:5},yeti:{st:10,boss:1},kraken:{st:12},griffin:{story:14},kitsune:{story:17},manticore:{st:18},chupacabra:{st:22},phoenix:{st:27},thunderbird:{st:30,boss:1}};
+function es(){return !!(root.CFEs&&CFEs());}
+var ES8={};function T(s){var a=arguments,o=(es()&&ES8[s])||s;return o.replace(/\{(\d)\}/g,function(_,i){return a[+i+1]==null?'':a[+i+1];});}
+function lockText(id){var u=UNL[id];if(!u)return '';if(u.story)return T('Story mission: beat stage {0}',u.story);if(u.boss)return T('Beat the Chapter {0} boss',u.st/10);if(id==='dryad')return T('Rescue her at stage 5');return T('Clear stage {0}',u.st);}
+function cf8(){var s=g.s;s.cf8=s.cf8||{};return s.cf8;}
+function grantDue(){var s=g.s;if(!s.picked)return;var best=(s.stage||1)-1;Object.keys(UNL).forEach(function(id){var u=UNL[id];if(u.st&&best>=u.st&&!(s.roster||{})[id])g.earnHero(id);if(u.story&&best>=u.story+3&&!(s.roster||{})[id])g.earnHero(id);});}
+function onWin(r){var st=r.enemy&&r.enemy.stage;if(!st)return;var got=null;Object.keys(UNL).forEach(function(id){var u=UNL[id];if(u.st===st&&!(g.s.roster||{})[id]&&g.earnHero(id))got=id;});if(got)r.newHero=got;}
+function hs(){return HS[g.s&&g.s.hero]||null;}
+var foeMods=[];
+function foeMod(st,E){foeMods.forEach(function(f){try{f(st,E);}catch(e){}});}
+root.CF8={HS:HS,mult:mult,foeEl:foeEl,elIcon:elIcon,ELC:ELC,UNL:UNL,lockText:lockText,grantDue:grantDue,onWin:onWin,hs:hs,foeMod:foeMod,foeMods:foeMods,cf8:cf8,T:T,ES8:ES8,
+ card:function(id){var h=HS[id];if(!h)return '';return '<span class=h8r>'+elIcon(h.el,14)+' '+T(h.role)+' · '+T(h.el)+'</span><span class=h8s>'+T('HP')+' '+h.hp+' · '+T('ATK')+' '+h.atk+' · DEF '+h.def+' · SPD '+h.spd+' · Crit '+Math.round(h.crit*100)+'%</span><span class=h8p>'+T(h.pas)+'</span>';},
+ matchup:function(st){var h=hs();if(!h)return null;var fe=foeEl(st),m=mult(h.el,fe);return {el:fe,m:m,txt:m>1?T('Strong +20%'):m<1?T('Weak -15%'):''};}};
+})(window);
+
+/* ===== Crest Fusion 2.8.0: opening, camp chest, guided Chapter 1, wall, missions, tracker (PLAN-2.8.md §1-§7) ===== */
+(function(root){
+if(!root.g||!root.Game||!root.CF8)return;
+var X=root.CF8,T=X.T,P=Game.prototype,$=function(i){return document.getElementById(i);};
+Object.assign(X.ES8,{'Skip':'Saltar','Tap to strike!':'¡Toca para atacar!','Too strong… for now.':'Demasiado fuerte… por ahora.','The Roc scattered the Crest heroes.':'El Roc dispersó a los héroes del Blasón.','Free them. Grow strong.':'Libéralos. Hazte fuerte.','Then face the Roc again.':'Luego enfrenta al Roc otra vez.','Begin':'Comenzar','Your camp':'Tu campamento','Away rewards · 2 h':'Recompensas ausente · 2 h','Tap the chest!':'¡Toca el cofre!',"Your camp earns gold while you're away.":'Tu campamento gana oro mientras no estás.','Come back and collect it.':'Vuelve y recógelo.','To battle!':'¡A la batalla!','Tap to power up!':'¡Toca para mejorar!','Your first reward!':'¡Tu primera recompensa!','Claim it!':'¡Reclámala!','Auto casts for you. Free!':'Auto lanza por ti. ¡Gratis!','Go faster: 2x!':'Más rápido: ¡2x!','Too strong! Upgrade Horn Charge.':'¡Muy fuerte! Mejora Embestida Cornuda.','Try again!':'¡Inténtalo otra vez!','Meet your heroes.':'Conoce a tus héroes.','Strong element: +20% damage!':'Elemento fuerte: ¡+20% de daño!','Upgrade your gear.':'Mejora tu equipo.','Open the Hero tab.':'Abre la pestaña Héroe.','Clear stages to lift the fog.':'Supera etapas para despejar la niebla.','Claim the chest!':'¡Reclama el cofre!','Beat the boss to free Yeti!':'¡Vence al jefe para liberar al Yeti!','Daily missions unlocked!':'¡Misiones diarias desbloqueadas!','Skip tutorial':'Saltar tutorial','Rescue Dryad!':'¡Rescata a la Dríade!','Missions':'Misiones','Story':'Historia','Daily':'Diarias','Growth':'Progreso','Go':'Ir','Claim':'Reclamar','Done':'Hecho','Close':'Cerrar','Resets at midnight':'Se reinicia a medianoche',"Today's points":'Puntos de hoy','{0} pts chest':'Cofre de {0} pts','explored':'explorado','Chapter {0}':'Capítulo {0}','Foe':'Enemigo','Strong +20%':'Fuerte +20%','Weak -15%':'Débil -15%','gold':'oro','gems':'gemas','pet treats':'premios','Camp gold +{0}':'Oro del campamento +{0}',
+'Win 2 battles':'Gana 2 batallas','Upgrade a move 2 times':'Mejora un movimiento 2 veces','Rescue Dryad':'Rescata a la Dríade','Upgrade your gear once':'Mejora tu equipo una vez','Reach stage {0}':'Llega a la etapa {0}','Beat the Chapter {0} boss':'Vence al jefe del Capítulo {0}','Clear stage {0}':'Supera la etapa {0}','Beat stage {0}':'Vence la etapa {0}','Win 3 fights with a strong element':'Gana 3 peleas con elemento fuerte','Tap 10 hero moves':'Toca 10 movimientos','Win 5 battles':'Gana 5 batallas','Upgrade 3 times':'Mejora 3 veces','Win 10 battles':'Gana 10 batallas','Tap 15 hero moves':'Toca 15 movimientos','Collect away rewards':'Recoge recompensas ausente','Clear or replay 5 stages':'Supera o repite 5 etapas','Own {0} heroes':'Ten {0} héroes','Total hero levels {0}':'Niveles de héroes {0}','Upgrade gear {0} times':'Mejora equipo {0} veces','Tap {0} moves':'Toca {0} movimientos','joins!':'¡se une!','Chapter chest':'Cofre del capítulo','Story mission: beat stage {0}':'Misión: vence la etapa {0}','Rescue her at stage 5':'Rescátala en la etapa 5','Tank':'Tanque','Healer':'Sanadora','Bruiser':'Luchador','Damage':'Daño','Area':'Área','Support':'Apoyo','Earth':'Tierra','Nature':'Naturaleza','Ice':'Hielo','Tide':'Marea','Sky':'Cielo','Venom':'Veneno','Shadow':'Sombra','Storm':'Tormenta','Foxfire':'Fuego zorro','Flame':'Llama'});
+var c=function(){return X.cf8();};
+function ga(n){try{if(root.SunnyAnalytics)SunnyAnalytics.design(n);}catch(e){}}
+function app(){return $('app');}
+function sv(){try{save();}catch(e){}}
+function skillSum(){var o=g.s.skillLv||{},n=0;for(var k in o)n+=o[k]|0;return n;}
+function gearSum(){var gs=g.ensure?g.ensure():{},o=gs.gearLv||{},n=0;for(var k in o)n+=o[k]|0;return n;}
+function chap(){return Math.floor(((g.s.stage||1)-1)/10)+1;}
+function cleared(){return (g.s.stage||1)-1;}
+function addR(r){var s=g.s,m=1;if(r.gold)s.gold=(s.gold||0)+r.gold;if(r.gems)s.gems=(s.gems||0)+r.gems;if(r.treats){var sx=g.sx?g.sx():s;sx.treats=(sx.treats||0)+r.treats;}if(r.hero&&!(s.roster||{})[r.hero]&&g.earnHero(r.hero)){setTimeout(function(){if(root.CFReveal)CFReveal(r.hero);},400);}fly(r);sv();try{ui();}catch(e){}}
+function rtxt(r){var a=[];if(r.gold)a.push(Game.fmt?Game.fmt(r.gold)+' '+T('gold'):r.gold+' gold');if(r.gems)a.push(r.gems+' '+T('gems'));if(r.treats)a.push(r.treats+' '+T('pet treats'));if(r.hero)a.push(T(Game.MYTHIC[r.hero].name)+' '+T('joins!'));return a.join(' · ');}
+function fly(r){var a=app();if(!a)return;var n=Math.min(10,4+((r.gold||0)>0?4:0)+((r.gems||0)>0?2:0));for(var i=0;i<n;i++){(function(i){var e=document.createElement('i');e.className='fly8'+(r.gems&&i%3===0?' gm':'');e.style.left=(150+Math.random()*90)+'px';e.style.top=(420+Math.random()*80)+'px';e.style.animationDelay=(i*45)+'ms';a.appendChild(e);setTimeout(function(){e.remove();},1300);})(i);}try{if(root.sfx)sfx('coin');}catch(e){}}
+var HAND='<svg viewBox="0 0 24 24" width="46" height="46"><path d="M9 3a2 2 0 014 0v8l3 .5a2.5 2.5 0 012 2.5v3c0 3-2 5-5 5h-3c-2 0-3-1-4-3l-2-4a1.6 1.6 0 012.6-1.7L9 14z" fill="#fff" stroke="#2a1a5e" stroke-width="1.3"/></svg>';
+
+/* ---------- §1 opening: Skyfire Roc, story card, camp chest ---------- */
+var isNew=function(){return !g.s.picked&&!(root.Q&&Q.get&&(Q.get('lvl')||Q.get('view')||Q.get('pick')));};
+function opening(){var a=app();if(!a||$('cfop'))return;try{var pk=$('pick');if(pk)pk.style.display='none';}catch(e){}
+ try{localStorage.setItem('cftut','1');}catch(e){}ga('tutorial:opening_start');
+ var el=document.createElement('div');el.id='cfop';a.appendChild(el);
+ el.innerHTML='<div class=opbg></div><div class=roc8 id=oproc></div><div class=ophud><span class=myth>MYTHIC</span><b>Skyfire Roc</b><div class=hpb><i id=ophp style="width:100%"></i></div><small id=ophpn>99,999 / 99,999</small></div><img class=opmino id=opmino src="assets/hero_m_minotaur.png" alt=""><div class=ophp2><i id=opmhp style="width:100%"></i></div><button type=button class=opmv id=opmv><span>'+(root.CFIcon?CFIcon('axe',30):'')+'</span><b>'+T('Horn Charge')+'</b></button><div class=ophand id=ophand>'+HAND+'</div><div class=opline id=opline></div><button type=button class=opskip id=opskip>'+T('Skip')+' ▸</button>';
+ var done=false,tm=[];function at(ms,f){tm.push(setTimeout(function(){if(!done)f();},ms));}
+ function line(s){var l=$('opline');if(l){l.textContent=s;l.classList.remove('in');void l.offsetWidth;l.classList.add('in');}}
+ function finish(){if(done)return;done=true;tm.forEach(clearTimeout);el.classList.add('out');setTimeout(function(){el.remove();story();},350);}
+ $('opskip').onclick=function(e){e.stopPropagation();ga('tutorial:opening_skip');c().op=2;finish();};
+ var hit=false;function strike(){if(hit)return;hit=true;$('ophand').style.display='none';var m=$('opmino');m.classList.add('lunge');var b=$('opmv');b.classList.add('fire');
+  setTimeout(function(){var n=document.createElement('b');n.className='opdmg';n.textContent='-38';el.appendChild(n);$('ophp').style.width='99.96%';$('ophpn').textContent='99,961 / 99,999';el.classList.add('sh1');setTimeout(function(){el.classList.remove('sh1');},300);},260);
+  at(2200,function(){line(T('Skyfire Rebirth'));el.classList.add('flash');$('oproc').classList.add('cast');});
+  at(2900,function(){el.classList.add('sh2');$('opmhp').style.width='0%';$('opmino').classList.add('fall');});
+  at(4400,function(){el.classList.remove('sh2','flash');line(T('Too strong… for now.'));});
+  at(7200,finish);}
+ $('opmv').onclick=function(e){e.stopPropagation();strike();};
+ at(300,function(){el.classList.add('in');});at(1200,function(){$('oproc').classList.add('swoop');el.classList.add('sh2');});at(2000,function(){el.classList.remove('sh2');});
+ at(2600,function(){$('opmv').classList.add('rdy');$('ophand').style.display='block';line(T('Tap to strike!'));});
+ at(6600,strike);}
+function story(){var a=app(),el=document.createElement('div');el.id='cfstory';a.appendChild(el);
+ el.innerHTML='<div class=stbg></div><div class=stx><p>'+T('The Roc scattered the Crest heroes.')+'</p><p>'+T('Free them. Grow strong.')+'</p><p>'+T('Then face the Roc again.')+'</p><button type=button class=btn8 id=stgo>'+T('Begin')+'</button></div>';
+ requestAnimationFrame(function(){el.classList.add('in');});
+ $('stgo').onclick=function(){el.classList.add('out');setTimeout(function(){el.remove();chest();},300);};}
+function chest(){var a=app(),el=document.createElement('div');el.id='cfchest';a.appendChild(el);
+ el.innerHTML='<div class=bx8><div class=hd8>'+T('Your camp')+'</div><div class=chimg id=chimg></div><div class=chl>'+T('Away rewards · 2 h')+'</div><div class=chhand id=chhand>'+HAND+'</div><p id=cht>'+T('Tap the chest!')+'</p><button type=button class=btn8 id=chgo style="visibility:hidden">'+T('To battle!')+'</button></div>';
+ requestAnimationFrame(function(){el.classList.add('in');});
+ $('chimg').onclick=function(){if(c().chest)return;c().chest=1;ga('tutorial:away_chest');$('chimg').classList.add('open');$('chhand').style.display='none';c().pend=500;fly({gold:500});var n=document.createElement('b');n.className='chg';n.textContent='+500';$('chimg').appendChild(n);
+  $('cht').innerHTML=T("Your camp earns gold while you're away.")+'<br>'+T('Come back and collect it.');$('chgo').style.visibility='visible';};
+ $('chgo').onclick=function(){el.classList.add('out');setTimeout(function(){el.remove();},300);begin();};}
+function begin(){var s=c();s.op=s.op||1;s.step=1;pickSel=['minotaur'];try{finishStart();}catch(e){try{startGame();}catch(x){}}
+ setTimeout(function(){var k=c();if(k.pend){g.s.gold=(g.s.gold||0)+k.pend;k.pend=0;sv();try{ui();}catch(e){}}},300);}
+var oSP=root.showPick;root.showPick=function(){if(isNew()&&!c().op)return opening();return oSP.apply(this,arguments);};
+setTimeout(function(){if(isNew()&&!c().op&&!$('cfop')&&!$('cfstory')&&!$('cfchest'))opening();},400);
+
+/* ---------- §2 guided Chapter 1: spotlight engine ---------- */
+var cur=null,clicked=false,anyClick=false;
+function spot(def){try{var t0=def.sel();if(!t0||!t0.offsetWidth||getComputedStyle(t0).visibility==='hidden')return;}catch(e){return;}cur=def;clicked=false;anyClick=false;var a=app();var el=$('cfspot');if(!el){el=document.createElement('div');el.id='cfspot';el.innerHTML='<div class=hole></div><div class=bub></div><div class=hand>'+HAND+'</div>';a.appendChild(el);}
+ el.querySelector('.bub').textContent=def.line;el.style.display='block';el.classList.toggle('nodark',!!def.light);if(def.pause)root.cfPause=true;bar(true);place();if(def.ga)ga('tutorial:step_'+def.ga);}
+function unspot(){var el=$('cfspot');if(el)el.style.display='none';if(cur&&cur.pause)root.cfPause=false;cur=null;}
+function tgt(){try{return cur&&cur.sel();}catch(e){return null;}}
+function place(){var el=$('cfspot');if(!el||!cur)return;var t=tgt(),a=app();if(!t||!t.offsetWidth){el.style.visibility='hidden';return;}el.style.visibility='visible';var B0=t.getBoundingClientRect();if(B0.bottom>innerHeight||B0.top<0){try{var sc=t.closest('.sh8,#panel,.gr');if(sc){sc.scrollTop+=B0.top-(sc.getBoundingClientRect().top+sc.clientHeight/2);}a.scrollTop=0;a.scrollLeft=0;window.scrollTo(0,0);}catch(e){}}
+ var A=a.getBoundingClientRect(),z=a.offsetWidth?A.width/a.offsetWidth:1,B=t.getBoundingClientRect(),pad=8,x=(B.left-A.left)/z-pad,y=(B.top-A.top)/z-pad,w=B.width/z+pad*2,h=B.height/z+pad*2,H=a.offsetHeight;
+ var ho=el.querySelector('.hole');ho.style.left=x+'px';ho.style.top=y+'px';ho.style.width=w+'px';ho.style.height=h+'px';
+ var hd=el.querySelector('.hand');hd.style.left=(x+w*0.55)+'px';hd.style.top=(y+h*0.55)+'px';
+ var bb=el.querySelector('.bub'),above=y>H*0.45;bb.style.top=above?Math.max(8,y-64)+'px':(y+h+52)+'px';}
+function inT(e){var t=tgt();return t&&e.target&&(t===e.target||t.contains(e.target));}
+['pointerdown','click','touchstart','mousedown'].forEach(function(ev){document.addEventListener(ev,function(e){if(!cur)return;anyClick=anyClick||ev==='click';if(e.target&&e.target.closest&&e.target.closest('#cf8bar'))return;if(cur.free)return;if(inT(e)){if(ev==='click'||ev==='pointerdown')clicked=true;return;}e.stopPropagation();e.preventDefault();},true);});
+function bar(on){var a=app(),b=$('cf8bar');if(!b){b=document.createElement('div');b.id='cf8bar';b.innerHTML='<button type=button id=cf8skip>'+T('Skip tutorial')+'</button>';a.appendChild(b);$('cf8skip').onclick=function(e){e.stopPropagation();skipTut();};}b.style.display=on&&c().step>0&&c().step<99?'block':'none';}
+function skipTut(){var s=c();s.step=99;s.wall=2;s.trk=1;s.ms8=1;s.tabs=s.tabs||0;unspot();bar(false);ga('tutorial:skip');sv();}
+function toast(s,ms){var a=app(),t=document.createElement('div');t.className='toast8';t.textContent=s;a.appendChild(t);setTimeout(function(){t.classList.add('out');},ms||2600);setTimeout(function(){t.remove();},(ms||2600)+500);}
+function q(sel){return document.querySelector(sel);}
+function qtext(re){return [].filter.call(document.querySelectorAll('#app button,#app .nav *, #app div'),function(e){return e.offsetWidth&&e.children.length<4&&re.test(e.textContent.trim());})[0];}
+function inBattle(){return typeof tab!=='undefined'&&tab==='battle'&&g.s.picked;}
+var sub=0,snap=0;
+function step(){var s=c(),st=g.s.stage||1;var ap=app();if(ap&&(ap.scrollLeft||ap.scrollTop)&&inBattle()){ap.scrollLeft=0;ap.scrollTop=0;}if(!g.s.picked||!s.step||s.step>=99){bar(false);return;}
+ if(cur){if(cur.done()){var nx=cur.next;unspot();if(nx)nx();}else place();return;}
+ bar(true);if(q('#cfpath.on,#cfclear.on,#cfboss.on'))return;
+ if(s.step===1&&inBattle()&&root.CFLive&&CFLive.state()){spot({ga:'T1',line:T('Tap to strike!'),sel:function(){return q('#cfmoves .cfmv');},done:function(){return (g.s.cfTapped||0)>0;},next:function(){s.step=2;sv();}});}
+ else if(s.step===2&&st>=2&&inBattle()){snap=skillSum();var need=1500;if((g.s.gold||0)<need)g.s.gold=need;try{ui();}catch(e){}spot({ga:'T2',pause:1,line:T('Tap to power up!'),sel:function(){return $('ribbon');},done:function(){return skillSum()>snap;},next:function(){s.step=3;sv();}});}
+ else if(s.step===3&&st>=3&&inBattle()){s.ms8=1;msBtn();spot({ga:'T3',pause:1,line:T('Your first reward!'),sel:function(){return $('cfms8b');},done:function(){return !!(q('#cfms8.on'));},next:function(){spot({pause:1,line:T('Claim it!'),sel:function(){return q('#cfms8 .claim');},done:function(){return (s.ms.story||0)>=1;},next:function(){s.step=4;sv();setTimeout(function(){var m=$('cfms8');if(m)m.classList.remove('on');},900);}});}});}
+ else if(s.step===4&&st>=4&&inBattle()&&!q('#cfms8.on')){spot({ga:'T4',pause:1,line:T('Auto casts for you. Free!'),sel:function(){return $('cfauto');},done:function(){return clicked;},next:function(){spot({pause:1,line:T('Go faster: 2x!'),sel:function(){return $('cfspd');},done:function(){return clicked;},next:function(){s.step=5;sv();}});}});}
+ else if(s.step===5){if(s.wall===1&&q('#cfloss.on')&&!s.wup){var lb=$('cfloss');clearTimeout(lb._h);spot({ga:'T5',line:T('Too strong! Upgrade Horn Charge.'),sel:function(){return $('cflup');},done:function(){return clicked||skillSum()>s.wsk;},next:function(){s.wup=1;spot({line:T('Try again!'),sel:function(){return $('cflgo');},done:function(){return clicked||!q('#cfloss.on');},next:function(){}});}});}
+  else if(s.wall===2){s.step=6;sv();}}
+ else if(s.step===6&&st>=6&&inBattle()&&!q('#cfreveal[style*=flex]')){spot({ga:'T6',pause:1,line:T('Meet your heroes.'),sel:function(){return $('cfhb');},done:function(){return clicked||!!(q('#cfheroes')&&$('cfheroes').style.display==='block');},next:function(){setTimeout(function(){spot({free:1,light:1,line:T('Strong element: +20% damage!'),sel:function(){return q('#cfheroes .h8r');},done:function(){return anyClick||!(q('#cfheroes')&&$('cfheroes').style.display==='block');},next:function(){var hh=$('cfheroes');if(hh)hh.style.display='none';root.cfPause=false;s.step=7;sv();}});},350);}});}
+ else if(s.step===7&&st>=8&&inBattle()){var gs=g.ensure(),has=Object.keys(gs.gear||{}).some(function(k){return gs.gear[k];});if(!has){s.step=8;return;}snap=gearSum();spot({ga:'T7',pause:1,line:T('Open the Hero tab.'),sel:function(){return qtext(/^Hero$|^Héroe$/);},done:function(){return clicked||(typeof tab!=='undefined'&&tab==='hero');},next:function(){if(tab!=='hero'){tab='hero';try{ui();}catch(e){}}var id0=null;try{var up=q('.cfgear .up');id0=up&&up.dataset.id;if(id0)g.s.gold=Math.max(g.s.gold||0,g.gearCost(id0)+50);ui();}catch(e){}setTimeout(function(){spot({line:T('Upgrade your gear.'),sel:function(){return q('.cfgear .up');},done:function(){return gearSum()>snap;},next:function(){s.step=8;sv();setTimeout(function(){tab='battle';try{ui();}catch(e){}},700);}});},300);}});}
+ else if(s.step===8&&st>=9&&inBattle()){s.trk=1;trk();spot({ga:'T8',pause:1,line:T('Clear stages to lift the fog.'),sel:function(){return $('cftrk');},done:function(){return !!q('#cfmap8.on');},next:function(){(function(){var nc=Object.keys(chests()).length;spot({line:T('Claim the chest!'),sel:function(){return q('#cfmap8 .fc8.rdy');},done:function(){return Object.keys(chests()).length>nc||!q('#cfmap8 .fc8.rdy');},next:function(){s.step=9;sv();setTimeout(function(){var m=$('cfmap8');if(m)m.classList.remove('on');},900);}});})();}});}
+ else if(s.step===9){if(st===10&&!s.t9){s.t9=1;ga('tutorial:step_T9');toast(T('Beat the boss to free Yeti!'),3200);}if(st>=11){s.tabs=1;s.step=99;sv();ga('tutorial:complete');setTimeout(function(){toast(T('Daily missions unlocked!'),3200);var b=$('cfms8b');if(b)b.classList.add('pulse');},2500);}}}
+setInterval(function(){try{step();}catch(e){}},250);
+
+/* ---------- §3 stage 1 safety and the stage 5 wall ---------- */
+X.foeMods.push(function(st,E){var s=c();if(st===1&&s.step&&s.step<3){E.atk=1;}
+ if(st===5&&s.step&&s.step<99&&s.wall!==2){if(!s.wall){var hs=g.stats();E.atk=Math.round(hs.hp*0.45+hs.def*2);E.hp=Math.round(E.hp*4);}else{E.hp=Math.max(1,Math.round(E.hp*0.8));E.atk=Math.max(1,Math.round(E.atk*0.8));}}});
+var oF=P.fight;P.fight=function(){var st=this.s.stage,r=oF.apply(this,arguments);try{var s=c();if(st===5&&r&&s.step&&s.step<99&&s.wall!==2){if(!r.win&&!s.wall){s.wall=1;s.wsk=skillSum();var up=this.nextGoals().filter(function(x){return x.k==='upgrade';})[0];if(up&&this.s.gold<up.need){var d=up.need-this.s.gold;this.s.gold=up.need;setTimeout(function(){toast(T('Camp gold +{0}',d));},1600);}}else if(r.win){s.wall=2;}}
+ if(r&&r.win){var m=ms();m.c.wins=(m.c.wins||0)+1;if(r.enemy){var mu=X.matchup(r.enemy.stage||st);if(mu&&mu.m>1)m.c.strong=(m.c.strong||0)+1;}}}catch(e){}return r;};
+function cage(){var a=app(),s=c(),on=inBattle()&&g.s.stage===5&&s.wall!==2&&!(g.s.roster||{}).dryad,el=$('cfcage');if(!on){if(el)el.style.display='none';return;}if(!el){el=document.createElement('div');el.id='cfcage';el.innerHTML='<img src="assets/hero_m_dryad.png" alt=""><i></i><b>'+T('Rescue Dryad!')+'</b>';a.appendChild(el);}el.style.display='block';}
+
+X.ES8['Horn Charge']='Embestida Cornuda';X.ES8['Skyfire Rebirth']='Renacer Celeste';X.ES8['Missions']='Misiones';
+/* ---------- §5 mission scroll ---------- */
+function ms(){var s=c();if(!s.ms){s.ms={c:{},story:0,cl:{},day:-1,d0:{},dc:{},dp:[]};if(g.s.picked&&s.op==null){s.ms.story=firstOpen();s.ms8=1;s.trk=1;s.tabs=(g.s.stage||1)>10?1:0;s.step=99;s.wall=2;}}return s.ms;}
+function tot(){var m=ms().c;return {wins:m.wins||0,taps:g.s.cfTapped||0,ups:skillSum()+gearSum(),gear:gearSum(),strong:m.strong||0,away:m.away||0,stages:cleared(),heroes:Object.keys(g.s.roster||{}).length,lv:Object.keys(g.s.roster||{}).reduce(function(a,k){return a+((k===g.s.hero?g.s.lvl:g.s.roster[k].lvl)||1);},0)};}
+var STORY=[
+ {t:'Win 2 battles',f:function(x){return [x.wins,2];},r:{gold:150,gems:10}},
+ {t:'Upgrade a move 2 times',f:function(){return [skillSum(),2];},r:{gold:200}},
+ {t:'Rescue Dryad',f:function(){return [(g.s.roster||{}).dryad?1:0,1];},r:{gems:20}},
+ {t:'Upgrade your gear once',f:function(x){return [x.gear,1];},r:{gold:300}},
+ {t:'Reach stage {0}',a:9,f:function(){return [Math.min(9,g.s.stage),9];},r:{gold:400}},
+ {t:'Beat the Chapter {0} boss',a:1,chest:1,f:function(x){return [x.stages>=10?1:0,1];},r:{gold:1000,gems:50}},
+ {t:'Clear stage {0}',a:12,f:function(x){return [x.stages>=12?1:0,1];},r:{gold:600}},
+ {t:'Beat stage {0}',a:14,f:function(x){return [x.stages>=14?1:0,1];},r:{hero:'griffin'}},
+ {t:'Win 3 fights with a strong element',f:function(x){return [Math.min(3,x.strong),3];},r:{gems:30}},
+ {t:'Beat stage {0}',a:17,f:function(x){return [x.stages>=17?1:0,1];},r:{hero:'kitsune'}},
+ {t:'Clear stage {0}',a:18,f:function(x){return [x.stages>=18?1:0,1];},r:{gold:800}},
+ {t:'Beat the Chapter {0} boss',a:2,chest:1,f:function(x){return [x.stages>=20?1:0,1];},r:{gold:2000,gems:60}},
+ {t:'Clear stage {0}',a:22,f:function(x){return [x.stages>=22?1:0,1];},r:{gold:1000}},
+ {t:'Clear stage {0}',a:25,f:function(x){return [x.stages>=25?1:0,1];},r:{gems:30}},
+ {t:'Clear stage {0}',a:27,f:function(x){return [x.stages>=27?1:0,1];},r:{gold:1200}},
+ {t:'Beat the Chapter {0} boss',a:3,chest:1,f:function(x){return [x.stages>=30?1:0,1];},r:{gold:3000,gems:80}}];
+function firstOpen(){var x=tot(),i=0;for(;i<STORY.length;i++){var v=STORY[i].f(x);if(v[0]<v[1]||STORY[i].r.hero)break;}return i;}
+var START=[{id:'a1',t:'Tap 10 hero moves',f:function(x){return [Math.min(10,x.taps),10];},r:{gold:100}},{id:'a2',t:'Win 5 battles',f:function(x){return [Math.min(5,x.wins),5];},r:{gold:200}},{id:'a3',t:'Upgrade 3 times',f:function(x){return [Math.min(3,x.ups),3];},r:{gems:10}}];
+var DAILY=[{id:'d1',t:'Win 10 battles',k:'wins',n:10,p:20},{id:'d2',t:'Tap 15 hero moves',k:'taps',n:15,p:20},{id:'d3',t:'Upgrade 3 times',k:'ups',n:3,p:20},{id:'d4',t:'Collect away rewards',k:'away',n:1,p:10},{id:'d5',t:'Win 3 fights with a strong element',k:'strong',n:3,p:20},{id:'d6',t:'Clear or replay 5 stages',k:'wins',n:5,p:10}];
+function dChest(){var k=1+0.5*(chap()-1);return [{p:20,r:{gold:Math.round(1000*k)}},{p:40,r:{gems:10}},{p:60,r:{gold:Math.round(2000*k)}},{p:80,r:{gems:10,treats:5}},{p:100,r:{gems:20,gold:Math.round(3000*k)}}];}
+var GROW=[];[10,15,20,25,30].forEach(function(n,i){GROW.push({id:'gs'+n,t:'Reach stage {0}',a:n,f:function(x){return [Math.min(n,x.stages+1),n];},r:{gold:500*(i+1),gems:10}});});
+[3,5,7,10].forEach(function(n,i){GROW.push({id:'gh'+n,t:'Own {0} heroes',a:n,f:function(x){return [Math.min(n,x.heroes),n];},r:{gems:15+i*10}});});
+[20,40,80].forEach(function(n,i){GROW.push({id:'gl'+n,t:'Total hero levels {0}',a:n,f:function(x){return [Math.min(n,x.lv),n];},r:{gold:1000*(i+1)}});});
+[5,15,30].forEach(function(n,i){GROW.push({id:'gg'+n,t:'Upgrade gear {0} times',a:n,f:function(x){return [Math.min(n,x.gear),n];},r:{gold:800*(i+1)}});});
+[100,500,2000].forEach(function(n,i){GROW.push({id:'gt'+n,t:'Tap {0} moves',a:n,f:function(x){return [Math.min(n,x.taps),n];},r:{gems:10+i*10}});});
+function day(){return Game.localDay?Game.localDay():Math.floor(Date.now()/864e5);}
+function dsync(){var m=ms(),d=day();if(m.day!==d){m.day=d;m.d0=tot();m.dc={};m.dp=[];}return m;}
+function dHave(it){var m=dsync(),x=tot();return Math.min(it.n,Math.max(0,(x[it.k]||0)-(m.d0[it.k]||0)));}
+function dPts(){var m=dsync();return DAILY.reduce(function(a,it){return a+(m.dc[it.id]?it.p:0);},0);}
+var mtab='story';
+function row(t,have,need,rw,state,attr){return '<div class="mr8'+(state==='done'?' dn':'')+'"><div class=mt><b>'+t+' ('+Math.min(have,need)+'/'+need+')</b><small>'+rw+'</small></div>'+(state==='done'?'<span class=ok>✓</span>':'<button type=button class="'+(state==='claim'?'claim':'go')+'" '+attr+'>'+(state==='claim'?T('Claim'):T('Go'))+'</button>')+'</div>';}
+function msUI(){var a=app(),el=$('cfms8');if(!el){el=document.createElement('div');el.id='cfms8';a.appendChild(el);}var s=c(),m=ms(),x=tot(),h='';
+ var tabs=s.tabs?'<div class=tb8>'+['story','daily','growth'].map(function(k){return '<button type=button data-t="'+k+'" class="'+(mtab===k?'on':'')+'">'+T(k==='story'?'Story':k==='daily'?'Daily':'Growth')+'</button>';}).join('')+'</div>':'';
+ if(!s.tabs)mtab='story';
+ if(mtab==='story'){var i=m.story;if(i<STORY.length){var it=STORY[i],v=it.f(x);h+='<div class=pin8>'+row(T(it.t,it.a),v[0],v[1],(it.chest?T('Chapter chest')+': ':'')+rtxt(it.r),v[0]>=v[1]?'claim':'go','data-s="'+i+'"')+'</div>';}
+  if(!s.tabs)START.forEach(function(it){var v=it.f(x),dn=m.cl[it.id];h+=row(T(it.t),v[0],v[1],rtxt(it.r),dn?'done':v[0]>=v[1]?'claim':'go','data-a="'+it.id+'"');});}
+ else if(mtab==='daily'){dsync();var pts=dPts(),ch=dChest();h+='<div class=pt8><div class=ptl>'+T("Today's points")+': '+pts+' / 100 <span>'+T('Resets at midnight')+'</span></div><div class=ptb><i style="width:'+pts+'%"></i></div><div class=pcs>'+ch.map(function(o,j){var got=m.dp.indexOf(j)>=0,rd=!got&&pts>=o.p;return '<button type=button class="pc8'+(got?' got':'')+(rd?' rdy':'')+'" data-p="'+j+'"><b>'+(got?'✓ ':'')+T('{0} pts chest',o.p)+'</b><small>'+rtxt(o.r)+'</small></button>';}).join('')+'</div></div>';
+  DAILY.forEach(function(it){var hv=dHave(it),dn=m.dc[it.id];h+=row(T(it.t),hv,it.n,'+'+it.p+' pts',dn?'done':hv>=it.n?'claim':'go','data-d="'+it.id+'"');});}
+ else{GROW.forEach(function(it){if(m.cl[it.id])return;var v=it.f(x);h+=row(T(it.t,it.a),v[0],v[1],rtxt(it.r),v[0]>=v[1]?'claim':'go','data-a="'+it.id+'"');});}
+ el.innerHTML='<div class=sh8><div class=hd8><b>'+T('Missions')+'</b><button type=button class=x8 id=cfms8x>'+T('Close')+'</button></div>'+tabs+'<div class=ls8>'+h+'</div></div>';
+ el.classList.add('on');$('cfms8x').onclick=function(){el.classList.remove('on');root.cfPause=!!(cur&&cur.pause);};
+ [].forEach.call(el.querySelectorAll('.tb8 button'),function(b){b.onclick=function(){mtab=b.dataset.t;msUI();};});
+ [].forEach.call(el.querySelectorAll('.pc8.rdy'),function(b){b.onclick=function(){var j=+b.dataset.p;if(m.dp.indexOf(j)<0){m.dp.push(j);addR(dChest()[j].r);}msUI();};});
+ [].forEach.call(el.querySelectorAll('button.claim,button.go'),function(b){b.onclick=function(){if(b.classList.contains('go')){el.classList.remove('on');var t=(b.closest('.mr8').textContent||'');if(/gear|equipo/i.test(t)){tab='hero';try{ui();}catch(e){}}else if(/heroes|héroes/i.test(t)&&root.CFHeroes)CFHeroes();else if(/Upgrade|Mejora/i.test(t)){tab='skills';try{ui();}catch(e){}}return;}
+  var d=b.dataset;if(d.s!=null){var it=STORY[+d.s];if(+d.s===m.story){m.story++;addR(it.r);}}else if(d.a){var all=START.concat(GROW).filter(function(z){return z.id===d.a;})[0];if(all&&!m.cl[d.a]){m.cl[d.a]=1;addR(all.r);}}else if(d.d){if(!m.dc[d.d]){m.dc[d.d]=1;}}
+  sv();msUI();};});}
+function ready(){var s=c();if(!s.ms8)return false;var m=ms(),x=tot();if(m.story<STORY.length){var v=STORY[m.story].f(x);if(v[0]>=v[1])return true;}if(!s.tabs)return START.some(function(it){var v=it.f(x);return !m.cl[it.id]&&v[0]>=v[1];});dsync();if(DAILY.some(function(it){return !m.dc[it.id]&&dHave(it)>=it.n;}))return true;var p=dPts();return dChest().some(function(o,j){return p>=o.p&&m.dp.indexOf(j)<0;});}
+function msBtn(){var a=app(),b=$('cfms8b'),s=c();if(!b){b=document.createElement('button');b.type='button';b.id='cfms8b';b.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 4h12a2 2 0 012 2v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" fill="#f3dfae" stroke="#5a3a10" stroke-width="1.4"/><path d="M8 8h8M8 11h8M8 14h5" stroke="#7a4a1a" stroke-width="1.4"/><circle cx="17" cy="17" r="3.4" fill="#d43a3a" stroke="#5a1010"/></svg><span>'+T('Missions')+'</span><i class=dot></i>';b.onclick=function(e){e.stopPropagation();b.classList.remove('pulse');msUI();};a.appendChild(b);}
+ b.style.display=s.ms8&&inBattle()&&!document.body.classList.contains('cfov')?'flex':'none';b.querySelector('span').textContent=T('Missions');b.classList.toggle('rdy',ready());
+ if(s.tabs){[].forEach.call(document.querySelectorAll('#app .psb'),function(p){if(/Quests|Misiones|Búsquedas/.test(p.textContent))p.style.display='none';});}}
+/* away-reward collects count for the daily mission */
+['collectAll','collectIdle','claimAway'].forEach(function(fn){var o=P[fn];if(typeof o==='function')P[fn]=function(){var r=o.apply(this,arguments);try{var m=ms();m.c.away=(m.c.away||0)+1;}catch(e){}return r;};});
+/* ---------- §6 chapter tracker + fog map ---------- */
+var NODES=[[50,92],[30,82],[58,73],[34,64],[62,56],[38,47],[64,39],[40,30],[60,21],[50,9]];
+var FCH=[{at:3,r:{gold:300,gems:10}},{at:6,r:{gold:600,gems:15}},{at:10,r:{gold:1000,gems:25}}];
+function chCleared(ch){return Math.max(0,Math.min(10,cleared()-(ch-1)*10));}
+function chests(){var s=c();s.fc=s.fc||{};return s.fc;}
+function chestRdy(ch){var n=chCleared(ch),fc=chests();return FCH.some(function(f,i){return n>=f.at&&!fc[ch+'_'+i];});}
+function trk(){var a=app(),s=c(),el=$('cftrk');if(!el){el=document.createElement('button');el.type='button';el.id='cftrk';el.onclick=function(e){e.stopPropagation();mapUI();};a.appendChild(el);}
+ var on=s.trk&&inBattle()&&!document.body.classList.contains('cfov')&&!q('#cfboss.on'),ch=Math.min(3,chap()),n=chCleared(ch);el.style.display=on?'flex':'none';if(!on)return;
+ var R=(Game.REGIONS[ch-1]||{}).name||'';var k=ch+'|'+n+'|'+chestRdy(ch)+(root.CFEs&&CFEs());if(el._k!==k){el._k=k;el.innerHTML='<b>'+T('Chapter {0}',ch)+'</b><span>'+R+'</span><em>'+(n*10)+'% '+T('explored')+'</em><i class="ch'+(chestRdy(ch)?' rdy':'')+'"></i><u style="width:'+(n*10)+'%"></u>';}}
+function mapUI(){var a=app(),el=$('cfmap8');if(!el){el=document.createElement('div');el.id='cfmap8';a.appendChild(el);}var ch=Math.min(3,chap()),n=chCleared(ch),fc=chests();
+ var nodes=NODES.map(function(p,i){var st=(ch-1)*10+i+1,done=i<n,curr=i===n;return '<i class="nd8'+(done?' dn':'')+(curr?' cu':'')+(i===9?' bs':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%">'+st+'</i>'+(i>=n?'<s class=fg8 style="left:'+p[0]+'%;top:'+p[1]+'%"></s>':'');}).join('');
+ var cs=FCH.map(function(f,i){var p=NODES[Math.min(9,f.at-1)],got=fc[ch+'_'+i],rd=!got&&n>=f.at;return '<button type=button class="fc8'+(got?' got':'')+(rd?' rdy':'')+'" data-i="'+i+'" style="left:'+(p[0]+(p[0]>50?-17:17))+'%;top:'+p[1]+'%"><small>'+rtxt(f.r)+'</small></button>';}).join('');
+ el.innerHTML='<div class=sh8><div class=hd8><b>'+T('Chapter {0}',ch)+' · '+((Game.REGIONS[ch-1]||{}).name||'')+'</b><span>'+(n*10)+'% '+T('explored')+'</span><button type=button class=x8 id=cfmapx>'+T('Close')+'</button></div><div class=mp8 style="background-image:url(assets/map_ch'+ch+'.webp)">'+nodes+cs+'</div></div>';
+ el.classList.add('on');$('cfmapx').onclick=function(){el.classList.remove('on');};
+ [].forEach.call(el.querySelectorAll('.fc8.rdy'),function(b){b.onclick=function(){var i=+b.dataset.i;if(!fc[ch+'_'+i]){fc[ch+'_'+i]=1;addR(FCH[i].r);}mapUI();};});}
+/* ---------- element chip for the current stage ---------- */
+function elChip(){var a=app(),el=$('cfel8'),on=g.s.picked&&inBattle()&&(!c().step||c().step>=6)&&!document.body.classList.contains('cfov');if(!el){el=document.createElement('div');el.id='cfel8';a.appendChild(el);}
+ var mu=X.matchup(g.s.stage||1);if(!on||!mu){el.style.display='none';return;}el.style.display='flex';var k=mu.el+mu.m+(root.CFEs&&CFEs());if(el._k!==k){el._k=k;el.innerHTML='<span>'+T('Foe')+'</span>'+X.elIcon(mu.el,16)+'<b>'+T(mu.el)+'</b>'+(mu.txt?'<em class="'+(mu.m>1?'up':'dn')+'">'+mu.txt+'</em>':'');}}
+setInterval(function(){try{ms();msBtn();trk();elChip();cage();}catch(e){}},300);
+X.msUI=msUI;X.mapUI=mapUI;X.skipTut=skipTut;
 })(window);

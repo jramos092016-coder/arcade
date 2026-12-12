@@ -56,4 +56,6 @@ Hero, class and creature portraits (assets/hero_*.png, pa/hero/): made for Crest
 
 Required credits shipped in this file: Gilignition (boss art). Digital Moons art is NOT used in this build. Nothing from the unverified-licence folder is shipped.
 
+- Skyfire Roc opening scene, story backdrop, camp chest and the three chapter fog maps (assets/op_roc.webp, story_bg.webp, camp_chest.webp, map_ch1-3.webp): made for Crest Fusion with an AI image generator (v2.8.0).
+
 - Bottom-nav icons, side-button icons, crest gem icons (tiers 1-7) and the ritual circle (pa/icon/): made for Crest Fusion with an AI image generator (v2.3.0).
