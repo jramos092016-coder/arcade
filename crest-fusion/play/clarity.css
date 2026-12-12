@@ -1,0 +1,46 @@
+/* Crest Fusion v2.4.0 clarity layer */
+#cfbanner,#cfpath,#cfclear,#cfboss,#cfloss{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;pointer-events:none;font-family:Cinzel,serif;opacity:0;transition:opacity .25s}
+#cfbanner.on,#cfpath.on,#cfclear.on,#cfboss.on,#cfloss.on{opacity:1}
+#cfpath,#cfloss{pointer-events:auto;background:rgba(5,2,12,.62)}
+#cfclear,#cfboss{background:radial-gradient(circle at 50% 42%,rgba(40,20,4,.55),rgba(4,2,10,.8))}
+#cfbanner{align-items:flex-start;padding-top:22%}
+.cfbk{text-align:center;padding:12px 26px 10px;background:linear-gradient(180deg,rgba(40,22,8,.94),rgba(16,8,22,.94));border:2px solid #e6c15a;border-radius:16px;box-shadow:0 0 30px rgba(230,193,90,.45);transform:scale(.7);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+#cfbanner.on .cfbk{transform:scale(1)}
+.cfbk small{display:block;color:#d9c49a;font-size:12px;letter-spacing:.06em}.cfbk b{display:block;font:900 40px 'Cinzel Decorative',Cinzel,serif;color:#ffe7a8;text-shadow:0 0 18px #ff9a2a,0 3px 0 #3a1808;line-height:1.1}
+.cfbk em{display:block;font-style:normal;font-weight:900;font-size:18px;color:#fff;margin-top:2px}.cffoes{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:6px;min-height:40px}
+.cffi{display:inline-block;background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 0 6px rgba(255,170,80,.6))}
+.cfbimg{height:120px;filter:drop-shadow(0 0 14px #ff3a5a)}
+.cfpbox{position:relative;width:min(92%,380px);max-height:92%;overflow:auto;text-align:center;padding:14px 12px;background:radial-gradient(circle at 50% 0,#3a2410,#120814 70%);border:2px solid #e6c15a;border-radius:18px;box-shadow:0 0 30px rgba(230,193,90,.35);color:#f4efe4}
+.cfpbox small{color:#d9c49a;letter-spacing:.08em}.cfpbox h2{margin:2px 0;color:#ffe7a8;font-size:22px}.cfpbox p{margin:4px 0;font-size:13px}.cfpbox .mx{position:absolute;top:6px;right:8px}
+.cfpsvg{width:100%;max-height:52vh}.trail0{fill:none;stroke:#2a1a10;stroke-width:12;stroke-linecap:round;stroke-linejoin:round}.trail1{fill:none;stroke:#e6c15a;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffb43a)}
+.nd circle{fill:#1b1020;stroke:#8a7450;stroke-width:3}.nd text{fill:#cdb994;font:900 14px Cinzel,serif;text-anchor:middle}
+.nd.done circle{fill:#c9921a;stroke:#ffe7a8}.nd .ck{fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round}
+.nd.now circle{fill:#3a2410;stroke:#ffe7a8;stroke-width:4;animation:ndglow 1s ease-in-out infinite alternate}.nd.now text{fill:#fff}
+@keyframes ndglow{from{filter:drop-shadow(0 0 3px #ffd65a)}to{filter:drop-shadow(0 0 14px #ffd65a)}}
+.nd.boss circle{fill:#4a0e18;stroke:#ff5a6a}.nd.boss .sk{fill:#f4efe4}.nd.boss .ske{fill:#4a0e18}.nd.boss.now circle{stroke:#ffd65a}
+.cfme{transition:transform 1s cubic-bezier(.5,0,.3,1)}.cfme image{clip-path:circle(17px at 18px 18px)}.mering{fill:none;stroke:#ffe7a8;stroke-width:2.5;filter:drop-shadow(0 0 6px #ffd65a)}
+.cfpnext{margin-top:4px;font-weight:900;color:#ffe7a8}
+.cfcbox,.cfbbox,.cflbox{text-align:center;color:#fff;transform:scale(.6);transition:transform .4s cubic-bezier(.2,1.6,.4,1)}
+.on .cfcbox,.on .cfbbox,.on .cflbox{transform:scale(1)}
+.cfcbox small{color:#e6d3a8;font-size:14px;letter-spacing:.08em}.cfcbox b{display:block;font:900 44px 'Cinzel Decorative',Cinzel,serif;color:#ffe08a;text-shadow:0 0 24px #ff9a2a,0 4px 0 #3a1808}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0}.stars .st{width:52px;height:52px;fill:#2a1c14;stroke:#8a7450;stroke-width:1.2;opacity:0;animation:stpop .45s forwards}.stars .st.on{fill:#ffd65a;stroke:#fff3c0;filter:drop-shadow(0 0 10px #ffb43a)}
+@keyframes stpop{0%{opacity:0;transform:scale(.2) rotate(-40deg)}70%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1)}}
+.rw{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;font:900 16px Cinzel,serif}.rw span{background:rgba(20,10,20,.85);border:1px solid #e6c15a;border-radius:12px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px}.rw img{width:20px;height:20px}
+.cfbbox em{display:block;font:900 54px 'Cinzel Decorative',Cinzel,serif;font-style:normal;color:#ff5a6a;text-shadow:0 0 24px #ff1a3a,0 4px 0 #3a0810;letter-spacing:.1em}
+.cfbbox .port{display:flex;justify-content:center;align-items:flex-end;min-height:150px;margin:4px auto;width:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,60,80,.35),transparent 65%)}
+.cfbbox b{display:block;font:900 28px Cinzel,serif;color:#ffe7a8}.cfbbox small{color:#e6d3a8}
+.cflbox{width:min(88%,340px);padding:14px;background:linear-gradient(#3a0e14,#160812);border:2px solid #ff6a6a;border-radius:16px;box-shadow:0 0 26px rgba(255,60,60,.4)}
+.cflbox b{display:block;font:900 30px Cinzel,serif;color:#ffb0a0}.cflbox p{font-family:system-ui,sans-serif;font-size:14px;margin:6px 0}.cflbox small{display:block;color:#ffe7a8;margin-bottom:6px}.cflbox .nm{white-space:nowrap;font-weight:900;color:#ffe7a8}.cflbox .row{display:flex;gap:8px;justify-content:center}.cflbox .btn{min-height:44px}
+#cfcall{position:absolute;left:0;right:0;top:56%;z-index:20;display:none;justify-content:center;align-items:center;gap:6px;pointer-events:none;font:900 26px Cinzel,serif;text-shadow:0 0 14px currentColor,0 3px 0 #1a0c08;opacity:0}
+#cfcall b{color:inherit;-webkit-text-stroke:1px #1a0c08}#cfcall.pop{animation:cfc .9s ease-out forwards}
+@keyframes cfc{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:translateY(-8px)}100%{opacity:0;transform:translateY(-20px)}}
+.pkx{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:4px}.prole{font:900 10px Cinzel,serif;padding:1px 7px;border-radius:9px;background:#5a3418;color:#ffe7a8;border:1px solid #e6c15a}
+.r-ranged{background:#1d4a1a}.r-magic{background:#4a1d6a}.r-healer{background:#6a5a12}.pmv{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:800;white-space:nowrap}.pmv i{font-style:normal;opacity:.7;font-size:10px}
+.cfmini{display:flex;align-items:center;margin-top:6px}.cfmini i{width:20px;height:20px;border-radius:50%;font:900 10px/20px Cinzel,serif;text-align:center;font-style:normal;background:#1b1020;border:2px solid #8a7450;color:#cdb994;flex:none}.cfmini i.d{background:#c9921a;color:#fff;border-color:#ffe7a8}.cfmini i.n{border-color:#ffe7a8;color:#fff;box-shadow:0 0 8px #ffd65a}.cfmini i.b{border-color:#ff5a6a;color:#ff9aa0}.cfmini s{flex:1;height:3px;background:#8a7450;min-width:3px}
+#ribbon .mvi{flex:none}
+#popb{font-family:Cinzel,serif;font-size:12px!important;padding:0 10px!important;display:flex;align-items:center;gap:4px}
+body.cfov #cfhint,body.cfov #wb,body.cfov .wtip{display:none!important}
+#pick .hcard{display:inline-block!important;width:calc(50% - 14px)!important;max-width:200px;margin:5px!important;vertical-align:top!important;box-sizing:border-box}
+#pick .hcard img{width:80px!important;height:80px!important}
+#cfpath .nd,#cfpath .cfme{display:inline!important}
+.cfnode{margin:6px auto 0;padding:8px;border:1px solid #e6c15a;border-radius:12px;background:rgba(20,10,20,.9);display:flex;flex-direction:column;align-items:center;gap:2px}.cfnode b{color:#ffe7a8}.cfnode em{font-style:normal;color:#cdb994;font-weight:900}.cfnode .btn{min-height:44px;font-size:18px;padding:8px 28px}

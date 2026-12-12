@@ -1,7 +1,7 @@
 /* Guided first run. The flag lives in localStorage, not in the save envelope. */
 (function(){
 var FLAG='cftut',HINTS='cfhints',STR={},step=null,t0=0,finger=null,bar=null;
-var FALLBACK={"tut.tapHero":"Tap this hero.","tut.upgrade":"Tap the gold bar.","tut.skip":"Skip","tut.how":"How to play","tut.done":"You are ready.","howto.1":"Tap a hero to start.","howto.2":"Fights play on their own.","howto.3":"Tap the gold bar to upgrade.","pause.title":"Paused","pause.resume":"Resume","hint.combo":"Skills mix into combos.","hint.gear":"Gear drops as you win.","hint.away":"Away rewards grow over time."};
+var FALLBACK={"tut.tapHero":"Pick any hero. Each fights its own way.","tut.upgrade":"Tap the gold bar.","tut.skip":"Skip","tut.how":"How to play","tut.done":"You are ready.","howto.1":"Tap a hero to start.","howto.2":"Fights play on their own.","howto.3":"Tap the gold bar to power up your hero's moves.","pause.title":"Paused","pause.resume":"Resume","hint.combo":"Skills mix into combos.","hint.gear":"Gear drops as you win.","hint.away":"Away rewards grow over time."};
 function t(k){return STR[k]||FALLBACK[k]||'';}
 function seen(){try{return localStorage.getItem(FLAG)==='1';}catch(e){return false;}}
 function mark(){try{localStorage.setItem(FLAG,'1');}catch(e){}}

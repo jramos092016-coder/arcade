@@ -1,15 +1,1 @@
-{
-  "tut.tapHero": "Tap this hero.",
-  "tut.upgrade": "Tap the gold bar.",
-  "tut.skip": "Skip",
-  "tut.how": "How to play",
-  "tut.done": "You are ready.",
-  "howto.1": "Tap a hero to start.",
-  "howto.2": "Fights play on their own.",
-  "howto.3": "Tap the gold bar to upgrade.",
-  "pause.title": "Paused",
-  "pause.resume": "Resume",
-  "hint.combo": "Skills mix into combos.",
-  "hint.gear": "Gear drops as you win.",
-  "hint.away": "Away rewards grow over time."
-}
+{"tut.tapHero": "Pick any hero. Each fights its own way.", "tut.upgrade": "Tap the gold bar.", "tut.skip": "Skip", "tut.how": "How to play", "tut.done": "You are ready.", "howto.1": "Tap a hero to start.", "howto.2": "Fights play on their own.", "howto.3": "Tap the gold bar to power up your hero's moves.", "pause.title": "Paused", "pause.resume": "Resume", "hint.combo": "Skills mix into combos.", "hint.gear": "Gear drops as you win.", "hint.away": "Away rewards grow over time."}

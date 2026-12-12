@@ -61,9 +61,9 @@ var BOSSES=['assets/boss_meadow.png','assets/boss_woods.png','assets/boss_dunes.
 var imgs=KINDS.concat(BOSSES).map(function(src){var im=new Image();im.src=src;return im;});
 var swarm=[],fxs=[],nums=[],coins=[],lastTick=0,seenStage=0,hits=0,lastClock=0,shake=0;
 root.realmWaves=true;
-function waveN(){return chapterBits((root.g&&g.s.stage)||1).wave;}
+function waveN(){return chapterBits(dstage()).wave;}
 function syncSwarm(){
-  var st=(g.s&&g.s.stage)||1;
+  var st=dstage();
   if(swarm.stage===st&&swarm.length)return;
   var n=waveN(), boss=st%10===0, count=boss?8:n, now=performance.now();
   swarm=[];swarm.stage=st;
@@ -119,7 +119,7 @@ function tickRewards(){
   if(!root.g||!g.s||!g.s.picked||tab!=='battle'||window.cfPause)return;
   var now=Date.now();if(now-lastTick<1500)return;lastTick=now;
   syncSwarm();
-  var bits=chapterBits(g.s.stage);
+  var bits=chapterBits(dstage());
   var bonus=crestPower();
   var gold=12+bits.ch*6+bonus;
   if(g.earn)g.earn(gold);else g.s.gold+=gold;
@@ -128,14 +128,14 @@ function tickRewards(){
   hits++;
   var crit=hits%4===0;
   if(foe){
-    foe.hp--;foe.flash=performance.now()+160;foe.ox+=crit?36:22;
+    foe.flash=performance.now()+160;foe.ox+=crit?36:22;
     fxs.push({x:0.28,y:0.74,tx:foe.x,ty:foe.y,age:0,crit:crit,shot:foe.kind===2});
     popNum(crit?'CRIT '+gold:'+'+gold,crit?'#ffe56a':'#ffd56a',foe.x,foe.y);
     if(crit||foe.boss)addShake(foe.boss?12:7);
     if(foe.hp<=0){foe.dead=true;for(var i=0;i<8;i++)coins.push({x:foe.x,y:foe.y,a:i,age:0,poof:i<3});}
   }else popNum('+'+gold,'#ffd56a');
   if(typeof sfx==='function')sfx(crit?'crit':'coin');
-  if(alive()===0)swarm.stage=0;
+  
   if(g.s.stage!==seenStage){
     if(seenStage&&g.s.stage>seenStage){
       var board=g.s.crestBoard=g.s.crestBoard||[];
@@ -144,6 +144,11 @@ function tickRewards(){
     seenStage=g.s.stage;swarm.stage=0;
   }
 }
+function dstage(){return root.CFStage?root.CFStage():((root.g&&g.s&&g.s.stage)||1);}
+function syncKills(){if(!root.g||!g.s||!g.s.picked||!root.CFFoeFrac)return;var e=root.CFFoeFrac();if(e==null)return;syncSwarm();var n=swarm.length;if(!n)return;
+ var want=Math.round((1-e)*n);if(e>0&&want>=n)want=n-1;var boss=null,i;for(i=0;i<n;i++)if(swarm[i].boss)boss=swarm[i];
+ if(boss&&!boss.dead)boss.hp=Math.max(0,Math.ceil(boss.max*e));var dead=n-alive();
+ while(dead<want){var f=null;for(var j=0;j<n;j++){var s=swarm[j];if(s.dead||(s.boss&&e>0))continue;if(!f||(f.boss&&!s.boss)||(!s.boss&&s.y>f.y))f=s;}if(!f)break;f.dead=true;f.hp=0;for(var c=0;c<8;c++)coins.push({x:f.x,y:f.y,a:c,age:0,poof:c<3});dead++;}}
 function crestPower(){
   var b=(g.s&&g.s.crestBoard)||[], p=0;
   for(var i=0;i<b.length;i++)p+=b[i].t||1;
@@ -154,8 +159,8 @@ function paintGoal(){
   var on=typeof tab!=='undefined'&&tab==='battle'&&g.s.picked;
   goal.style.display=on?'block':'none';
   if(!on)return;
-  var bits=chapterBits(g.s.stage);
-  document.getElementById('chap').textContent=bits.label;
+  var bits=chapterBits(dstage());
+  document.getElementById('chap').textContent=root.CFGoalLabel?root.CFGoalLabel(bits):bits.label;
   var total=swarm.length||bits.wave, left=alive();
   document.getElementById('kills').textContent=(total-left)+'/'+total;
   var rib=document.getElementById('ribbon');
@@ -164,7 +169,7 @@ function paintGoal(){
     if(up){
       var name=up.text.replace(/^Upgrade /,'');
       rib.style.display='flex';
-      rib.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-2 2-7-7z" fill="#fff7e2" stroke="#3a1808" stroke-width="1.4"/><path d="M3 21l8-8 2 2-8 8z" fill="#e6c15a" stroke="#3a1808" stroke-width="1.4"/></svg><b>'+name+'</b><em>'+up.have+' / '+up.need+'</em>';
+      rib.innerHTML=(root.CFRibIcon?root.CFRibIcon():'')+'<svg style="display:none" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-2 2-7-7z" fill="#fff7e2" stroke="#3a1808" stroke-width="1.4"/><path d="M3 21l8-8 2 2-8 8z" fill="#e6c15a" stroke="#3a1808" stroke-width="1.4"/></svg><b>'+name+'</b><em>'+up.have+' / '+up.need+'</em>';
       rib.classList.toggle('ready', g.s.gold>=up.need);
     }
   }
@@ -246,9 +251,9 @@ function boot(){
   if(prev){
     root.ui=function(){var r=prev.apply(this,arguments);document.body.classList.toggle('battling',tab==='battle');paintGoal();paintFusion();return r;};
   }
-  setInterval(function(){tickRewards();paintGoal();hookRibbon();},200);
+  setInterval(function(){syncKills();tickRewards();paintGoal();hookRibbon();},200);
   requestAnimationFrame(drawFx);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-root.CrestRealm={chapterBits:chapterBits,fuseBoard:fuseBoard,grantFor:grantFor};
+root.CrestRealm={swarm:function(){return swarm;},reset:function(){swarm.stage=0;},chapterBits:chapterBits,fuseBoard:fuseBoard,grantFor:grantFor};
 })(typeof window!=='undefined'?window:globalThis);

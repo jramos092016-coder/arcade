@@ -17,7 +17,7 @@ var HATK=img('hero/hero_m_minotaur_atk.webp');
 function frameOf(a,ms){var d=a.d,f=Math.floor(ms/1000*d.fps);return d.loop?f%d.n:Math.min(d.n-1,f);}
 function drawCell(cx,a,f,x,y,k,flip){var d=a.d;if(!ok(a.i))return false;var c=f%d.cols,r=Math.floor(f/d.cols);
  cx.save();cx.translate(x,y);if(flip)cx.scale(-1,1);cx.drawImage(a.i,c*d.w,r*d.h,d.w,d.h,-d.px*k,-d.py*k,d.w*k,d.h*k);cx.restore();return true;}
-function stage(){return (root.g&&g.s&&g.s.stage)||1;}
+function stage(){return root.CFStage?root.CFStage():((root.g&&g.s&&g.s.stage)||1);}
 function monFor(s,st){return MON[(s.kind+Math.floor((st-1)/3))%4];}
 var SCALE={slime:0.95,mushroom:0.72,goblin:0.82,golem:0.8};
 function bossBar(cx,x,y,w,p){if(ok(UIB.frame))cx.drawImage(UIB.frame,x-w/2-6,y-2,w+12,18);if(ok(UIB.fill)){cx.save();cx.shadowColor='#ff3a5a';cx.shadowBlur=8;cx.drawImage(UIB.fill,x-w/2+10,y+3,(w-20)*Math.max(0,p),8);cx.restore();}}
