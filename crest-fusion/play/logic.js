@@ -5,7 +5,7 @@ var CLASSES={blade:{name:'Blade',hp:171,atk:18,def:5,passive:'Bulwark: highest H
 var SK=[], defs={
  blade:[['Cleave','dmg',1.6,'phys'],['Parry','buff',0,'guard'],['Whirlwind','aoe',1.1,'phys'],['Rend','dot',0.5,'bleed'],['War Cry','buff',0,'rage'],['Execute','dmg',2.4,'phys'],['Iron Skin','buff',0,'guard'],['Riposte','dmg',1.3,'guard'],['Earthsplit','aoe',1.8,'stun']],
  ranger:[['Twin Shot','dmg',1.5,'phys'],['Poison Arrow','dot',0.6,'poison'],['Volley','aoe',1.0,'phys'],['Hawk Strike','dmg',1.9,'mark'],['Trap','dmg',0.8,'stun'],['Hunter Mark','buff',0,'mark'],['Wind Step','buff',0,'haste'],['Piercing Bolt','dmg',2.2,'mark'],['Rain of Thorns','aoe',1.4,'poison']],
- mage:[['Fireball','dmg',1.8,'fire'],['Frost Nova','aoe',1.0,'frost'],['Chain Lightning','aoe',1.3,'shock'],['Ignite','dot',0.7,'fire'],['Mana Shield','buff',0,'guard'],['Meteor','aoe',2.2,'fire'],['Static Field','dot',0.5,'shock'],['Shatter','dmg',2.0,'frost'],['Arcane Surge','buff',0,'rage']],
+ mage:[['Fireball','dmg',1.4,'fire'],['Frost Nova','aoe',1.0,'frost'],['Chain Lightning','aoe',1.3,'shock'],['Ignite','dot',0.7,'fire'],['Mana Shield','buff',0,'guard'],['Meteor','aoe',2.2,'fire'],['Static Field','dot',0.5,'shock'],['Shatter','dmg',2.0,'frost'],['Arcane Surge','buff',0,'rage']],
  cleric:[['Smite','dmg',1.4,'holy'],['Heal','heal',0.35,'holy'],['Sunburst','aoe',1.2,'holy'],['Blessing','buff',0,'guard'],['Judgment','dmg',2.0,'holy'],['Renew','heal',0.2,'holy'],['Radiance','dot',0.5,'holy'],['Sanctuary','heal',0.5,'guard'],['Dawnbreak','aoe',2.0,'stun']]};
 Object.keys(defs).forEach(function(c){defs[c].forEach(function(d,i){SK.push({id:c+i,cls:c,name:d[0],kind:d[1],pow:d[2],tag:d[3],cd:2+(i%4),unlock:1+i*2});});});
 // Combos: tag pairs across equipped skills give a named bonus.
