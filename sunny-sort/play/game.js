@@ -35,6 +35,7 @@
   function reduced() { return !!S.reduce; }
 
   function resetBoard() {
+    if (typeof hideFail === "function") hideFail();
     hist = []; sel = -1; won = false; hintMv = null; anim = null;
     shakes = {}; redAt = {}; bloomAt = {}; goldAt = {}; wob = [];
     potsDone = 0; undos = 0; hintOffered = false; hintReveal = null; combo = 0;
@@ -108,6 +109,9 @@
       }
       var levelName = chapter === "greenhouse" ? t("greenhouse") + " " + (ghLvl + 1) : chapter === "endless" ? t("endless") + " " + endlessN : playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1);
       $("hudLevel").textContent = levelName + " · " + doneN + "/" + colorsN + " " + line("cups");
+      var parHud = (chapter === "daily" || chapter === "endless") ? dailyPar : ((activeLevel() && activeLevel().par) || 99);
+      var nowStars = starCount(Math.max(1, hist.length), parHud);
+      var hs = $("hudStars"); if (hs) { hs.innerHTML = "<b>" + "★★★".slice(0, nowStars) + "</b><i>" + "★★★".slice(0, 3 - nowStars) + "</i>"; hs.title = line("moves") + " " + hist.length + "/" + parHud; }
       var fill = $("progressFill");
       if (fill) fill.style.width = Math.max(0, Math.min(100, Math.round(doneN / colorsN * 100))) + "%";
       var comboEl = $("combo");
@@ -141,7 +145,9 @@
       if ($("winLock")) $("winLock").hidden = true;
       if ($("winNew")) $("winNew").hidden = true;
       if ($("winGarden")) $("winGarden").hidden = true;
-      if ($("lNext")) $("lNext").textContent = line("next");
+      var nxt2 = (chapter === "base" && !playingDaily && S.lvl < L.length - 1) ? (S.lvl + 2) : 0;
+      if ($("lNext")) $("lNext").textContent = nxt2 ? line("next") + ": " + t("level") + " " + nxt2 + " ▶" : line("next") + " ▶";
+      $("winSub").textContent = playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1) + " " + line("cleared") + " · " + (S.lvl + 1) + "/" + L.length;
     }
     var screenName = winShow ? "win" : view;
     if (screenName !== lastScreen) {
@@ -178,28 +184,21 @@
     var availW = Math.max(160, W - edge * 2);
     var phone = W < 700;
     var best = null;
-    var colStart = phone ? 2 : 3;
-    var colEnd = phone ? Math.min(n, 3) : Math.min(n, 6);
+    var colStart = 1;
+    var colEnd = Math.min(n, phone ? 4 : 8);
     for (var cols = colStart; cols <= colEnd; cols++) {
       var rows = Math.ceil(n / cols);
-      if (rows > 6) continue;
-      var gapY = Math.round(Math.max(12, Math.min(wide ? 28 : 18, availH * 0.03)));
-      var gapX = Math.round(Math.max(18, Math.min(wide ? 36 : 24, availW * 0.015)));
+      if (rows > 4) continue;
+      var gapY = Math.round(Math.max(14, Math.min(wide ? 30 : 20, availH * 0.03)));
+      var gapX = Math.round(Math.max(10, Math.min(wide ? 40 : 14, availW * 0.02)));
       var cellH = (availH - gapY * (rows - 1)) / rows;
       var cellW = (availW - gapX * (cols - 1)) / cols;
-      var tw = cellW;
-      var th = Math.min(cellH, tw * 1.35);
-      if (wide) {
-        tw = Math.min(cellW, Math.max(180, cellH / 1.05));
-        th = Math.min(cellH, tw * 1.25);
-      }
-      if (tw < 48 || th < 40) continue;
-      var usedW = cols * tw + (cols - 1) * gapX;
-      if (usedW > availW + 1) continue;
-      var usedH = rows * th + (rows - 1) * gapY;
-      var score = usedH / Math.max(1, H);
-      if (phone && cols === 2) score += 0.2;
-      if (wide && rows > 1) score += 0.05;
+      var tw = Math.min(cellW, wide ? 230 : 200), th = cellH;
+      if (th > tw * 2.45) th = tw * 2.45;
+      if (th < tw * 2.05) tw = th / 2.05;
+      if (tw < 40 || th < 80) continue;
+      var rad = Math.min(tw * 0.4 * 0.68, th * 0.86 / 4 * 0.5);
+      var score = rad - rows * 0.5;
       if (!best || score > best.score) best = { cols: cols, tw: tw, th: th, gapX: gapX, gapY: gapY, score: score };
     }
     if (!best) best = { cols: Math.min(n, 2), tw: 120, th: 96, gapX: 18, gapY: 12 };
@@ -612,7 +611,9 @@
     $("winMoves").textContent = t("moves") + ": " + hist.length + "  ·  " + t("par") + " " + par;
     $("winNew").hidden = true;
     $("winGarden").hidden = true;
-    if ($("lNext")) $("lNext").textContent = line("next");
+    var nxt = (chapter === "base" && !playingDaily && S.lvl < L.length - 1) ? (S.lvl + 2) : 0;
+    if ($("lNext")) $("lNext").textContent = nxt ? line("next") + ": " + t("level") + " " + nxt + " ▶" : line("next") + " ▶";
+    $("winSub").textContent = playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1) + " " + line("cleared") + " · " + (S.lvl + 1) + "/" + L.length;
     $("bNext").disabled = false;
     paintStars(n, !winSkip && !reduced());
     paintBouquet();
@@ -898,7 +899,8 @@
   function showGate(num) {
     var need = SUNNY_PROGRESS.gateNeed(num);
     $("gateT").textContent = t("gateT");
-    $("gateP").textContent = t("gateP") + " " + need + " / " + totalStars();
+    if (num > frontier()) { $("gateT").textContent = line("lockedT"); $("gateP").textContent = line("beatFirst") + " " + t("level") + " " + frontier(); }
+    else $("gateP").textContent = t("gateP") + " " + totalStars() + " / " + need;
     $("gateCard").hidden = false;
   }
   function openMap() {
@@ -906,7 +908,8 @@
     box.innerHTML = "";
     SUNNY_PROGRESS.PROG.bands.forEach(function (b) {
       var h = document.createElement("h3");
-      h.textContent = t("band") + " " + b.id;
+      var bs = 0; for (var q = b.from; q <= b.to; q++) bs += (S.stars[q] || 0);
+      h.textContent = (line("garden" + b.id) !== "garden" + b.id ? line("garden" + b.id) : t("band") + " " + b.id) + "  ·  ★ " + bs + "/" + ((b.to - b.from + 1) * 3);
       box.appendChild(h);
       var row = document.createElement("div");
       row.className = "map-row";
@@ -914,7 +917,8 @@
         var btn = document.createElement("button");
         btn.type = "button";
         var open = canPlay(n);
-        btn.textContent = S.stars[n] ? n + "  ★" + S.stars[n] : String(n);
+        btn.innerHTML = n + "<small>" + (S.stars[n] ? "★★★".slice(0, S.stars[n]) : (open ? "▶" : "🔒")) + "</small>";
+        if (open && !S.stars[n]) btn.className = "cur";
         btn.disabled = !open;
         btn.setAttribute("data-level", String(n));
         if (!SUNNY_PROGRESS.bandOpen(n, totalStars())) btn.title = t("gateT");
@@ -940,7 +944,7 @@
       er.appendChild(eb); box.appendChild(er);
     }
     var stars = document.createElement("p");
-    stars.textContent = totalStars() + " / 90";
+    stars.textContent = "★ " + totalStars() + " / " + (L.length * 3);
     box.appendChild(stars);
     $("map").hidden = false;
   }
@@ -1050,9 +1054,27 @@
       }
     }
     maybeOffer(ts);
+    checkStuck();
     var hintBusy = hintReveal && (ts - hintReveal) < 420;
     if (!document.hidden && (anim || won || winAfter || pendingBloom || hintBusy || !reduced())) kick();
   }
+  var failOn = false;
+  function checkStuck() {
+    if (view !== "play" || won || anim || winAfter || pendingBloom || tutor || failOn) return;
+    if (C.solved(tubes, rules) || C.moves(tubes, rules).length) return;
+    failOn = true;
+    $("failT").textContent = line("stuckT");
+    $("failWhy").textContent = line("stuckWhy");
+    $("failTip").textContent = line("stuckTip");
+    $("failUndo").textContent = t("undo");
+    $("failRetry").textContent = line("retry");
+    $("failCard").hidden = false;
+    SFX.thup();
+    if (window.SunnyAnalytics) SunnyAnalytics.level("fail", levelKey());
+  }
+  function hideFail() { failOn = false; $("failCard").hidden = true; }
+  $("failUndo").onclick = function () { hideFail(); $("bUndo").click(); };
+  $("failRetry").onclick = function () { hideFail(); $("bReset").click(); };
   function hit(x, y) {
     var P = layout(), i;
     for (i = P.length - 1; i >= 0; i--) {
@@ -1188,6 +1210,8 @@
     },
     layout: function () { return layout(); },
     load: load,
+    openMap: function () { openMap(); },
+    stuck: function () { return failOn; },
     next: next,
     onPortalReady: onPortalReady,
     onPortalMute: function () {

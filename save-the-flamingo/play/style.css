@@ -45,3 +45,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#7fd3f7;font-family:Fr
 @media (min-width:900px){.round{width:66px;height:66px}.pill{font-size:26px}#ink{height:34px}}
 
 @media (min-aspect-ratio:6/5){#menu{bottom:auto;top:50%;left:auto;right:7%;transform:translateY(-50%)}#title{left:auto;right:4%;width:46%;top:12%}}
+
+/* v2 clarity */
+#lvp{min-width:auto;padding:0 16px;font-size:20px;white-space:nowrap;display:flex;flex-direction:column;line-height:1;justify-content:center}
+#lvp small{font-size:11px;opacity:.7}
+.nextlv{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px auto 0;background:#fff3d6;border-radius:16px;padding:6px 14px;font-size:20px;color:#7a4a20}
+.nextlv img{height:44px;width:auto}
+.prog{margin:6px 0 0;font-size:16px;color:#a0702a;font-weight:700}
+.card.lose .why{height:90px;width:auto;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.card.lose h2{font-size:28px;margin:4px 0}
+.card.lose .tip{background:#fff3c4;border-radius:14px;padding:8px 14px;font-size:18px;color:#6a4a10;margin:8px 0}
+.world{grid-column:1/-1;font-weight:700;color:#ff5fa2;font-size:18px;margin:8px 0 2px;text-align:left}

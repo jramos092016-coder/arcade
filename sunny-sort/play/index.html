@@ -34,7 +34,7 @@
 <canvas id="c" aria-label="Sunny Sort board"></canvas>
 
 <header id="hud" hidden>
-  <div id="levelLine"><span id="hudLevel"></span><span id="combo" hidden></span></div>
+  <div id="levelLine"><span id="hudLevel"></span><span id="hudStars" aria-hidden="true"></span><span id="combo" hidden></span></div>
   <div id="progress" aria-hidden="true"><i id="progressFill"></i></div>
   <p id="hudTip" hidden></p>
   <span id="hudMoves" hidden></span>
@@ -127,6 +127,11 @@
   <button id="bShop" class="alt" type="button" hidden>Shop</button>
 </div>
 
+<div id="failCard" class="card" hidden><div>
+  <div class="failIcon" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="28" fill="#ffd9c2"/><path d="M20 24l8 8M28 24l-8 8M36 24l8 8M44 24l-8 8" stroke="#c4623c" stroke-width="4" stroke-linecap="round"/><path d="M22 46c6-6 14-6 20 0" fill="none" stroke="#c4623c" stroke-width="4" stroke-linecap="round"/></svg></div>
+  <h3 id="failT"></h3><p id="failWhy"></p><p id="failTip" class="tip"></p>
+  <div class="actions"><button id="failUndo" class="alt" type="button"></button><button id="failRetry" type="button"></button></div>
+</div></div>
 <div id="map" class="card" hidden><div class="sheet"><button id="mapX" class="alt" type="button"></button><h3 id="mapT"></h3><div id="mapList"></div></div></div>
 <div id="gateCard" class="card" hidden><div><h3 id="gateT"></h3><p id="gateP"></p><button id="gateOk" type="button"></button></div></div>
 <div id="settings" class="card" hidden><div>

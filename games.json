@@ -110,40 +110,6 @@
       "width": 390,
       "height": 844,
       "uploadId": 21324197
-    },
-    {
-      "slug": "backyard-bloom",
-      "title": "Backyard Bloom",
-      "itch": "https://sunny-side-studios.itch.io/backyard-bloom",
-      "itchId": 5582642,
-      "cover": "img/backyard-bloom.png",
-      "pitch": "A cozy Florida backyard that keeps growing while you are away.",
-      "pitchEs": "Un acogedor patio de Florida que sigue creciendo mientras no estás.",
-      "categories": [
-        "families",
-        "adults"
-      ],
-      "genre": "Simulation",
-      "width": 1280,
-      "height": 800,
-      "uploadId": 21324218
-    },
-    {
-      "slug": "mangrove-sweeper",
-      "title": "Mangrove Sweeper",
-      "itch": "https://sunny-side-studios.itch.io/mangrove-sweeper",
-      "itchId": 5582656,
-      "cover": "img/mangrove-sweeper.png",
-      "pitch": "A daily logic puzzle in a Florida mangrove estuary, from Sunny Side Studios (a brand of MOA RAMOS INC).",
-      "pitchEs": "Un rompecabezas de lógica diario en un estuario de manglares de Florida, de Sunny Side Studios (una marca de MOA RAMOS INC).",
-      "categories": [
-        "puzzle",
-        "adults"
-      ],
-      "genre": "Puzzle",
-      "width": 1280,
-      "height": 800,
-      "uploadId": 21324213
     }
   ],
   "comingSoon": [

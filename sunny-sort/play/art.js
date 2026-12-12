@@ -30,7 +30,7 @@
     var winTopW = w * 0.4, winBotW = w * 0.36;
     var slots = p.slots || 4;
     var gap = (winBot - winTop) / slots;
-    var r = Math.max(14, Math.min(winTopW * 0.62, (winBot - winTop) * 0.34));
+    var r = Math.max(9, Math.min(winTopW * 0.68, gap * 0.5));
     return {
       x: x, y: y, w: w, h: h, rimH: rimH, topW: topW, botW: botW,
       bodyTop: bodyTop, bodyBot: bodyBot, winTop: winTop, winBot: winBot,

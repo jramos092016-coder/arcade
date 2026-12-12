@@ -28,7 +28,21 @@
  "replay_tut": "Play tutorial",
  "close": "Close",
  "next": "Next",
- "again": "Try again",
+ "again": "Retry",
  "level": "Level",
- "done": "All 40 saved! You are a hero!"
+ "done": "All 40 saved! You are a hero!",
+ "why_sprinkler": "Splashed by the sprinkler!",
+ "why_rain": "Soaked by the rain cloud!",
+ "why_coconut": "Bonk! A coconut hit her.",
+ "why_bees": "The bees got her!",
+ "why_gator": "The gator got too close!",
+ "why_fall": "She fell off!",
+ "tip_sprinkler": "Draw a tall arch over her.",
+ "tip_rain": "Make a wide roof over her head.",
+ "tip_coconut": "Use a strong dome on top.",
+ "tip_bees": "Close her in, wall to wall.",
+ "tip_gator": "Let the line reach the ground.",
+ "tip_fall": "Draw away from her feet.",
+ "two_short": "2 flamingos",
+ "world": "World"
 }
