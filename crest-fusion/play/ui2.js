@@ -15,7 +15,7 @@ var css=document.createElement('style');css.textContent='.tabs .home{font-size:1
 document.head.appendChild(css);
 var rib=document.createElement('div');rib.id='ribbon';document.getElementById('app').appendChild(rib);
 [].forEach.call(bar.querySelectorAll('button'),function(b){b.onclick=function(){var n=NAV.filter(function(x){return x[0]===b.dataset.n})[0];tab=n[2][0];sfx(500,.05);ui()}});
-rib.onclick=function(){var r=g.ribbon();if(!r)return;if(r.act==='upgrade'){var n=g.quickUpgrade();if(n)sfx(700)}tab=r.go==='skills'&&r.act==='upgrade'?'skills':'battle';ui()};
+rib.onclick=function(){var r=g.ribbon();if(!r)return;var n=0;if(r.act==='upgrade'){n=g.quickUpgrade();if(n)sfx(700)}tab=(r.act==='upgrade'&&!n)?'skills':'battle';ui()};
 window.go2=function(t){tab=t;sfx(500,.05);ui()};
 function chips(){var n=navOf(tab);if(n[2].length<2)return '';return '<div class=chips>'+n[2].map(function(t){return '<button class="'+(t===tab?'on':'')+'" onclick="go2(\''+t+'\')">'+SUBN[t]+'</button>'}).join('')+'</div>'}
 // ---- Shop: only unlocked offers, exact contents, honest value badges (gems per dollar vs the $0.99 pack). ----

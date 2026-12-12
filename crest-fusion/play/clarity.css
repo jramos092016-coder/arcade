@@ -44,3 +44,30 @@ body.cfov #cfhint,body.cfov #wb,body.cfov .wtip{display:none!important}
 #pick .hcard img{width:80px!important;height:80px!important}
 #cfpath .nd,#cfpath .cfme{display:inline!important}
 .cfnode{margin:6px auto 0;padding:8px;border:1px solid #e6c15a;border-radius:12px;background:rgba(20,10,20,.9);display:flex;flex-direction:column;align-items:center;gap:2px}.cfnode b{color:#ffe7a8}.cfnode em{font-style:normal;color:#cdb994;font-weight:900}.cfnode .btn{min-height:44px;font-size:18px;padding:8px 28px}
+
+#cfpill{position:absolute;left:12px;top:128px;z-index:8;display:none;align-items:center;gap:7px;padding:3px 10px;border-radius:14px;background:rgba(14,8,20,.82);border:1px solid #e6c15a;font:900 11px Cinzel,serif;color:#ffe7a8;pointer-events:none;white-space:nowrap}
+#cfpill s{text-decoration:none;color:#fff}#cfpill .dots{display:flex;gap:4px;align-items:center}
+#cfpill .dots i{width:9px;height:9px;border-radius:50%;background:#2a1c14;border:1.5px solid #8a7450;display:block}#cfpill .dots i.d{background:#ffd65a;border-color:#fff3c0}#cfpill .dots i.n{border-color:#ffe7a8;box-shadow:0 0 7px #ffd65a;background:#6a4a1a}
+#cfpill .dots i.sk{width:15px;height:15px;border:0;background:none}#cfpill .dots i.sk svg{width:15px;height:15px;fill:#ff8a96}#cfpill .dots i.sk.d svg{fill:#7a6a6a}#cfpill .dots i.sk.n svg{filter:drop-shadow(0 0 5px #ff3a5a)}
+#cfskills{position:absolute;right:8px;bottom:110px;z-index:8;display:none;gap:6px;pointer-events:none;font-family:Cinzel,serif}
+.cfsk{width:58px;text-align:center;color:#fff;font-size:9px;line-height:1.15}.cfsk b{display:block;font-weight:900;color:#ffe7a8;margin-top:2px;text-shadow:0 1px 0 #000}.cfsk small{display:block;color:#bdf0c8;font-weight:800}
+.cfsk .ring{width:42px;height:42px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--c) calc(var(--p,1)*360deg),#241624 0);position:relative;box-shadow:0 0 0 2px #1a0c08}
+.cfsk .ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(#3a2418,#150a10)}.cfsk .ring svg{position:relative}
+.cfsk.rdy .ring{box-shadow:0 0 0 2px #1a0c08,0 0 10px var(--c)}.cfsk.lock{opacity:.5}.cfsk.lock .ring{background:#241624;font-size:16px}
+#cfupc{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);z-index:21;display:none;text-align:center;padding:6px 14px;border-radius:12px;background:rgba(12,24,16,.92);border:1px solid #6aff9a;font:900 13px Cinzel,serif;color:#fff;pointer-events:none;white-space:nowrap}
+#cfupc i{display:block;font-style:normal;font-size:15px;color:#cfe}#cfupc em,.cfup em{font-style:normal;color:#6aff9a}#cfupc.pop{animation:cfupc 2.4s ease-out forwards}
+@keyframes cfupc{0%{opacity:0;transform:translate(-50%,10px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-8px)}}
+.cfup{color:#cfe;font-size:11px;white-space:nowrap}
+.cfpow{position:absolute;left:50%;bottom:230px;z-index:22;transform:translateX(-50%);font:900 34px 'Cinzel Decorative',Cinzel,serif;color:#ffe08a;text-shadow:0 0 16px #ff9a2a,0 3px 0 #3a1808;pointer-events:none;animation:cfpw 1.5s ease-out forwards}
+@keyframes cfpw{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.cfnxt{margin-top:8px;font:900 15px Cinzel,serif;color:#ffe7a8}
+.cfstat{list-style:none;margin:6px 0;padding:0;font:700 13px system-ui,sans-serif;text-align:left;display:inline-block}.cfstat li{margin:2px 0}.cfstat b{color:#ffe7a8}
+.cftip{font:italic 12px system-ui,sans-serif;color:#d8c9a8;margin:4px 0 6px}#cflfu{display:block;margin-top:8px;color:#ffe7a8;text-decoration:underline;font:700 12px system-ui,sans-serif;cursor:pointer}
+.cflbox .row .btn{font-size:13px}
+.cftut-finger{width:92px!important;height:92px!important;margin:-14px 0 0 -6px}.cftut-finger svg{width:92px;height:92px}
+#cftutskip{background:none!important;border:0!important;box-shadow:none!important;color:#ffe7a8!important;text-decoration:underline;min-width:0!important;font-size:12px}
+@media(min-width:901px){html body #goalhud b{font-size:17px!important}html body #goalhud span{font-size:20px!important}#cfpill{top:152px;font-size:13px}.cfsk{width:70px;font-size:11px}.cfsk .ring{width:52px;height:52px}}
+
+.cflbox .cfstat b{display:inline;font:800 13px system-ui,sans-serif;color:#ffe7a8}.cflbox{width:min(90%,350px)}.cflbox p{margin:4px 0 2px}
+.cfcbox b{font-size:36px!important;line-height:1.1;white-space:nowrap}
+.cfsk b{font-size:10px}
