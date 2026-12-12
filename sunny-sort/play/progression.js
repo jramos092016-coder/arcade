@@ -3,24 +3,23 @@
   var PROG = {
     starsPerLevel: 3,
     twoStarExtra: 3,
-    gateFromBand: 4,
+    gateFromBand: 99,
     gateRatio: 0.5,
     /* Proposal starting points. Omit a band to use floor(gateRatio * stars before that band). */
     gateStars: { 4: 12, 6: 24, 8: 36 },
     graceDays: 1,
     hintIdleMs: 20000,
     hintUndos: 2,
-    endlessAfter: 30,
+    endlessAfter: 60,
     greenhouseMinPar: 4,
     bands: [
-      { id: 1, from: 1, to: 4, role: "teach" },
-      { id: 2, from: 5, to: 8, role: "test" },
-      { id: 3, from: 9, to: 12, role: "test" },
-      { id: 4, from: 13, to: 16, role: "short" },
-      { id: 5, from: 17, to: 20, role: "label" },
-      { id: 6, from: 21, to: 24, role: "combine" },
-      { id: 7, from: 25, to: 28, role: "lock" },
-      { id: 8, from: 29, to: 30, role: "finale" }
+      { id: 1, from: 1, to: 10, role: "teach" },
+      { id: 2, from: 11, to: 20, role: "test" },
+      { id: 3, from: 21, to: 32, role: "short" },
+      { id: 4, from: 33, to: 40, role: "label" },
+      { id: 5, from: 41, to: 48, role: "combine" },
+      { id: 6, from: 49, to: 56, role: "lock" },
+      { id: 7, from: 57, to: 60, role: "finale" }
     ]
   };
   function bandOf(levelNumber) {

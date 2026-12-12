@@ -11,5 +11,8 @@
   "hintLabel": "Only this plant fits",
   "hintLock": "Finish a color to open",
   "pause": "Pause",
-  "resume": "Resume"
+  "resume": "Resume",
+  "cups": "cups",
+  "combo": "Combo",
+  "next": "Next"
 }

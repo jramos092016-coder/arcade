@@ -28,7 +28,7 @@
   var potsDone = 0, undos = 0, hintOffered = false, idleSince = 0, hintReveal = null;
   var lift = { from: 0, to: 0, t0: 0, dur: 1, ease: "outCubic" };
   var winT0 = 0, winSkip = false, cardOn = false, didPunch = false, flyMs = 0, cardAt = 0, readyAt = 400, flight = null, winAfter = 0, pendingBloom = null;
-  var lastTs = 0;
+  var lastTs = 0, lastJuice = 0, combo = 0;
   var POOL = new Array(300);
   for (var pi = 0; pi < 300; pi++) POOL[pi] = { on: false };
   var t = function (k) { return (T[S.lang] && T[S.lang][k]) || T.en[k] || k; };
@@ -37,7 +37,7 @@
   function resetBoard() {
     hist = []; sel = -1; won = false; hintMv = null; anim = null;
     shakes = {}; redAt = {}; bloomAt = {}; goldAt = {}; wob = [];
-    potsDone = 0; undos = 0; hintOffered = false; hintReveal = null;
+    potsDone = 0; undos = 0; hintOffered = false; hintReveal = null; combo = 0;
     cardOn = false; winSkip = false; didPunch = false; flight = null; winAfter = 0; pendingBloom = null;
     lift = { from: 0, to: 0, t0: 0, dur: 1, ease: "outCubic" };
     clearPool();
@@ -100,9 +100,21 @@
     $("gardenHud").hidden = view !== "garden";
     $("winCard").hidden = !winShow;
     if (view === "play") {
-      $("hudLevel").textContent = chapter === "greenhouse" ? t("greenhouse") + " " + (ghLvl + 1) : chapter === "endless" ? t("endless") + " " + endlessN : playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1);
-      $("hudMoves").textContent = t("moves") + ": " + hist.length;
-      $("hudGarden").textContent = t("garden") + " " + S.garden.length + "/30";
+      var colorsN = (activeLevel() && activeLevel().colors) || 1;
+      var doneN = 0;
+      for (var pi = 0; pi < tubes.length; pi++) {
+        var pot = tubes[pi];
+        if (pot.length >= 4 && pot.every(function (c) { return c === pot[0]; })) doneN++;
+      }
+      var levelName = chapter === "greenhouse" ? t("greenhouse") + " " + (ghLvl + 1) : chapter === "endless" ? t("endless") + " " + endlessN : playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1);
+      $("hudLevel").textContent = levelName + " · " + doneN + "/" + colorsN + " " + line("cups");
+      var fill = $("progressFill");
+      if (fill) fill.style.width = Math.max(0, Math.min(100, Math.round(doneN / colorsN * 100))) + "%";
+      var comboEl = $("combo");
+      if (comboEl) {
+        comboEl.hidden = combo < 2;
+        comboEl.textContent = line("combo") + " " + combo;
+      }
       $("hudTip").hidden = true;
       $("hudTip").textContent = "";
     }
@@ -114,8 +126,8 @@
     }
     if (view === "garden") {
       $("gTitle").textContent = t("gardenT");
-      $("gCount").textContent = S.garden.length + "/30";
-      $("gDone").hidden = S.garden.length < 30;
+      $("gCount").textContent = S.garden.length + "/" + L.length;
+      $("gDone").hidden = S.garden.length < L.length;
       $("gDone").textContent = t("done");
     }
     if (winShow) {
@@ -125,11 +137,11 @@
       $("winMoves").textContent = t("moves") + ": " + hist.length + "  ·  " + t("par") + " " + parN;
       $("winNew").hidden = playingDaily ? false : !lastFresh;
       $("winNew").textContent = playingDaily ? (t("streak") + " " + (S.streak || 0)) : t("planted");
-      $("winGarden").textContent = t("gardenT") + " " + S.garden.length + "/30";
-      var need = SUNNY_PROGRESS.gateNeed(13);
-      var showLock = chapter === "base" && totalStars() < need;
-      $("winLock").hidden = !showLock;
-      if (showLock) $("winLockT").textContent = t("band") + " 4 · " + totalStars() + "/" + need;
+      $("winGarden").textContent = t("gardenT") + " " + S.garden.length + "/" + L.length;
+      if ($("winLock")) $("winLock").hidden = true;
+      if ($("winNew")) $("winNew").hidden = true;
+      if ($("winGarden")) $("winGarden").hidden = true;
+      if ($("lNext")) $("lNext").textContent = line("next");
     }
     var screenName = winShow ? "win" : view;
     if (screenName !== lastScreen) {
@@ -148,6 +160,7 @@
     if (view === "play") {
       var hud = $("hud");
       if (hud && !hud.hidden) top = Math.max(top, hud.getBoundingClientRect().bottom + 8);
+      if (tutor || coach) bottom += 108;
       var tip = $("hudTip");
       if (tip && !tip.hidden) top = Math.max(top, tip.getBoundingClientRect().bottom + 8);
       var bar = $("bar");
@@ -160,29 +173,31 @@
     var n = tubes.length;
     var ins = insets();
     var desktop = W >= 1000;
-    var margin = desktop ? 48 : Math.max(12, Math.min(20, W * 0.03));
-    var availW = Math.max(120, Math.min(W - margin * 2, desktop ? 900 : W - margin * 2));
+    var edge = 20;
+    var availW = Math.max(120, Math.min(W - edge * 2, desktop ? 860 : W - edge * 2));
     var availH = Math.max(100, H - ins.top - ins.bottom);
-    var MIN_A = 1.58, MAX_A = 1.9, CAP_W = 170, best = null;
-    for (var cols = 1; cols <= n; cols++) {
+    var phone = W < 700;
+    var best = null;
+    var colStart = phone ? 2 : 3;
+    var colEnd = phone ? Math.min(n, 3) : Math.min(n, 6);
+    for (var cols = colStart; cols <= colEnd; cols++) {
       var rows = Math.ceil(n / cols);
-      if (rows > 3) continue;
-      var gapY = Math.round(Math.max(12, Math.min(22, availH * 0.028)));
+      if (rows > 6) continue;
+      var gapY = Math.round(Math.max(12, Math.min(18, availH * 0.02)));
+      var gapX = Math.round(Math.max(18, Math.min(28, availW * 0.03)));
+      var cellW = (availW - gapX * (cols - 1)) / cols;
       var cellH = (availH - gapY * (rows - 1)) / rows;
-      var tw = Math.min(CAP_W, (availW - 8 * (cols - 1)) / cols);
-      var th = tw * MAX_A;
-      if (th > cellH) th = cellH;
-      if (th / tw < MIN_A) tw = Math.min(tw, th / MIN_A);
-      if (tw < 42 || th < 68) continue;
-      var gapX = cols > 1 ? Math.max(8, Math.min(18, (availW - cols * tw) / (cols - 1))) : 0;
-      var usedW = cols * tw + (cols - 1) * gapX;
+      var tw = cellW;
+      var th = cellH;
+      if (th > tw * 1.35) th = tw * 1.35;
+      if (tw < 48 || th < 40) continue;
       var usedH = rows * th + (rows - 1) * gapY;
-      var fill = Math.min(1, usedW / availW) * Math.min(1, usedH / availH);
-      var score = tw * th * (0.55 + 0.45 * fill);
-      if (rows === 1 && tw >= 150) score *= 1.4;
+      var fill = usedH / Math.max(1, H);
+      var score = fill * tw;
+      if (phone && cols === 2) score += 2;
       if (!best || score > best.score) best = { cols: cols, tw: tw, th: th, gapX: gapX, gapY: gapY, score: score };
     }
-    if (!best) best = { cols: Math.min(n, 4), tw: 64, th: 110, gapX: 8, gapY: 12 };
+    if (!best) best = { cols: Math.min(n, 2), tw: 120, th: 96, gapX: 10, gapY: 10 };
     var cols = best.cols, tw = best.tw, th = best.th, gapX = best.gapX, gapY = best.gapY;
     var rows = Math.ceil(n / cols);
     var usedH = rows * th + (rows - 1) * gapY;
@@ -192,8 +207,9 @@
       var r = Math.floor(i / cols), c = i % cols;
       var cnt = Math.min(cols, n - r * cols);
       var rowW = cnt * tw + (cnt - 1) * gapX;
+      var rowLeft = edge + Math.max(0, (availW - rowW) / 2);
       P.push({
-        x: (W - rowW) / 2 + tw / 2 + c * (tw + gapX),
+        x: rowLeft + tw / 2 + c * (tw + gapX),
         y: y0 + r * (th + gapY),
         w: tw, h: th
       });
@@ -491,9 +507,9 @@
     var ga = A.geom(pa, 0), gb = A.geom(pb, 0);
     var oldLen = tubes[from].length + n;
     var dist = Math.hypot(pb.x - pa.x, pb.y - pa.y);
-    var travel = reduced() ? 120 : Math.max(260, Math.min(380, 180 + dist * 0.45));
-    var liftMs = reduced() ? 0 : 120;
-    var liftPx = reduced() ? 0 : 24;
+    var travel = reduced() ? 160 : Math.max(420, Math.min(640, 280 + dist * 0.55));
+    var liftMs = reduced() ? 0 : 160;
+    var liftPx = reduced() ? 0 : 56;
     var pieces = [];
     var dx = pb.x - pa.x, dy = (gb.slot(0) - ga.slot(0));
     var len = Math.hypot(dx, dy) || 1;
@@ -507,30 +523,38 @@
         delay: k * (reduced() ? 0 : 50),
         liftMs: liftMs, liftPx: liftPx, travelMs: travel,
         sx: pa.x, sy: sy, ex: pb.x, ey: ey,
-        cx: (pa.x + pb.x) / 2, cy: reduced() ? (sy + ey) / 2 : Math.min(y0, ey) - 60,
+        cx: (pa.x + pb.x) / 2, cy: reduced() ? (sy + ey) / 2 : Math.min(y0, ey) - 110,
         nx: reduced() ? 0 : nx * lane, ny: reduced() ? 0 : ny * lane,
         bud: (oldLen - 1 - k) < fromHidden, pot: to, landed: false
       });
     }
     var last = pieces[pieces.length - 1];
     var dur = last.delay + last.liftMs + last.travelMs + (reduced() ? 0 : 90 + 160);
-    anim = { a: from, b: to, n: n, c: color, r: ga.r, pieces: pieces, t0: performance.now(), dur: Math.max(dur, reduced() ? 120 : dur), solvedPot: C.solved([tubes[to]]) && tubes[to].length > 0, thenWin: levelClear };
+    var solvedPot = C.solved([tubes[to]]) && tubes[to].length > 0;
+    if (!solvedPot) combo = 0;
+    anim = { a: from, b: to, n: n, c: color, r: ga.r, pieces: pieces, t0: performance.now(), dur: Math.max(dur, reduced() ? 160 : dur), solvedPot: solvedPot, thenWin: levelClear };
     aimLift(0, "outCubic", 160);
     SFX.pour(n);
+    lastJuice = performance.now();
     kick();
   }
   function beginBloom(i, color, ts) {
+    combo += 1;
     bloomAt[i] = ts;
     goldAt[i] = ts;
     var P = layout(), p = P[i];
-    if (p) burst(p.x, p.y + 28, 12, A.PAL[color % A.PAL.length], 150, 680, 380, false);
+    if (p) burst(p.x, p.y + p.h * 0.35, 28, A.PAL[color % A.PAL.length], 180, 760, 520, false);
     SFX.chime();
+    lastJuice = ts;
+    document.body.classList.remove("bump");
+    void document.body.offsetWidth;
+    document.body.classList.add("bump");
   }
   function starCount(moves, par) { return SUNNY_PROGRESS.starCount(moves, par); }
   function owns(id) { return !!(window.SunnyStore && SunnyStore.owns(id)); }
   function potTheme() { return SUNNY_PROGRESS.themeAllowed(S.theme, owns(POT_ID)); }
   function totalStars() { var n = 0; for (var k in S.stars) n += (+S.stars[k] || 0); return n; }
-  function frontier() { var f = 1; while (f <= 30 && (S.stars[f] || 0) > 0) f++; return f; }
+  function frontier() { var f = 1; while (f <= L.length && (S.stars[f] || 0) > 0) f++; return f; }
   function canPlay(num) { return SUNNY_PROGRESS.bandOpen(num, totalStars()) && num <= frontier(); }
   function activeLevel() {
     if (chapter === "greenhouse") return SS_GREENHOUSE[ghLvl];
@@ -581,12 +605,17 @@
     $("winT").textContent = t("win");
     $("winSub").textContent = playingDaily ? t("daily") : t("level") + " " + (S.lvl + 1);
     $("winMoves").textContent = t("moves") + ": " + hist.length + "  ·  " + t("par") + " " + par;
-    $("winNew").hidden = playingDaily ? false : !lastFresh;
-    $("winNew").textContent = playingDaily ? (t("streak") + " " + (S.streak || 0)) : t("planted");
-    $("winGarden").textContent = t("gardenT") + " " + S.garden.length + "/30";
+    $("winNew").hidden = true;
+    $("winGarden").hidden = true;
+    if ($("lNext")) $("lNext").textContent = line("next");
     paintStars(n, !winSkip && !reduced());
     paintBouquet();
-    if (!reduced()) burst(W * 0.5, H * 0.42, 72, "#ffd36b", 220, 900, 780, true);
+    if (!reduced()) {
+      burst(W * 0.5, H * 0.38, 110, "#ffd36b", 260, 1100, 900, true);
+      burst(W * 0.32, H * 0.55, 48, "#ff7eb6", 180, 800, 700, false);
+      burst(W * 0.68, H * 0.55, 48, "#7ec8ff", 180, 800, 700, false);
+    }
+    document.body.classList.add("cleared");
     sync();
   }
   function beginWin() {
@@ -616,7 +645,7 @@
     if (!playingDaily && chapter === "base") {
       lastFresh = S.garden.indexOf(S.lvl) < 0;
       if (lastFresh) S.garden.push(S.lvl);
-      if (S.garden.length >= 30 && !S.happy) {
+      if (S.garden.length >= L.length && !S.happy) {
         S.happy = true;
         if (window.Portal && Portal.happytime) Portal.happytime();
       }
@@ -711,7 +740,7 @@
     if (!tutor) return;
     window.__tutorMs = Math.round(performance.now() - tutor.t0);
     try { localStorage.sunnyTutorial = "1"; } catch (e) {}
-    if (window.SunnyAnalytics && SunnyAnalytics.design) SunnyAnalytics.design("tutorial:" + kind);
+    if (window.SunnyAnalytics && SunnyAnalytics.design) SunnyAnalytics.design("tutorial_" + kind);
     var snap = tutor.snap;
     tutor = null;
     $("tutor").hidden = true;
@@ -752,14 +781,16 @@
     if (!p) { finger.hidden = true; return; }
     finger.hidden = false;
     finger.style.left = p.x + "px";
-    finger.style.top = (p.y - 44) + "px";
+    finger.style.top = (p.y + p.h * 0.42) + "px";
     var line = tutor ? $("tutor") : $("coach");
-    if (!line) return;
-    var hud = $("hud").getBoundingClientRect();
+    if (!line || line.hidden) return;
+    var lowest = 0;
+    for (var i = 0; i < P.length; i++) lowest = Math.max(lowest, P[i].y + P[i].h);
     var bar = $("bar").getBoundingClientRect();
-    var gapAbove = p.y - hud.bottom;
-    if (gapAbove > 78) line.style.top = (hud.bottom + 8) + "px";
-    else line.style.top = Math.max(hud.bottom + 8, bar.top - 56) + "px";
+    var bubbleH = line.offsetHeight || 48;
+    var y = bar.top - bubbleH - 10;
+    if (y < lowest + 18) y = lowest + 18;
+    line.style.top = y + "px";
   }
   function tapPot(i) {
     if (won || anim) return;
@@ -914,7 +945,7 @@
     S.garden.forEach(function (id) {
       if (S.seen.indexOf(id) < 0) { grows[id] = now + delay; delay += 80; S.seen.push(id); }
     });
-    if (S.garden.length >= 30 && !S.happy) {
+    if (S.garden.length >= L.length && !S.happy) {
       S.happy = true;
       if (window.Portal && Portal.happytime) Portal.happytime();
     }
@@ -991,7 +1022,7 @@
       var nxt = S.lvl + 2;
       if (!SUNNY_PROGRESS.bandOpen(nxt, totalStars())) { showGate(nxt); view = "play"; return; }
       load(S.lvl + 1); view = "play"; Portal.gameplayStart();
-    } else if ((S.stars[30] || 0) > 0) startEndless((S.endless || 0) + 1);
+    } else if ((S.stars[L.length] || 0) > 0) startEndless((S.endless || 0) + 1);
     else enterGarden("play");
   }
   function frame(ts) {
@@ -1002,6 +1033,15 @@
     stepPool(dt);
     draw(ts);
     updateWin(ts);
+    if (view === "play" && !won && !anim && ts - lastJuice > 2000) {
+      lastJuice = ts;
+      var pots = layout();
+      if (pots.length) {
+        var pi = Math.floor(ts / 500) % pots.length;
+        burst(pots[pi].x, pots[pi].y + pots[pi].h * 0.28, 10, "#fff4c2", 90, 460, 320, false);
+        tone(760, 0.05, 0.02, "sine");
+      }
+    }
     maybeOffer(ts);
     var hintBusy = hintReveal && (ts - hintReveal) < 420;
     if (!document.hidden && (anim || won || winAfter || pendingBloom || hintBusy || !reduced())) kick();
@@ -1029,8 +1069,8 @@
     if ($("bNext").disabled) skipWin();
     else if (e.target === $("winCard")) next();
   });
-  $("bPlay").onclick = function () {
-    chapter = "base"; playingDaily = false; useLevel(L[S.lvl]);
+  function startPlay() {
+    chapter = "base"; playingDaily = false; useLevel(L[Math.min(S.lvl, L.length - 1)]);
     view = "play"; won = false; cardOn = false;
     idleSince = performance.now();
     funnel(levelKey(), "starts");
@@ -1039,7 +1079,8 @@
     Portal.gameplayStart();
     sync(); kick(); draw();
     if (!localStorage.sunnyTutorial && S.lvl === 0 && chapter === "base") beginTutorial(false);
-  };
+  }
+  $("bPlay").onclick = startPlay;
   $("bDaily").onclick = function () { startDaily(); };
   $("bMap").onclick = function () { openMap(); };
   $("mapX").onclick = function () { $("map").hidden = true; };
@@ -1073,18 +1114,7 @@
   $("bReset").onclick = function () { if (tutor) return; if (!won) { funnel(levelKey(), "restarts"); if (window.SunnyAnalytics) SunnyAnalytics.level("fail", levelKey()); if (playingDaily) startDaily(); else if (chapter === "greenhouse") startGreenhouse(ghLvl); else if (chapter === "endless") startEndless(endlessN); else load(S.lvl); } };
   $("bHint").onclick = function () { if (tutor) return; if (!won && view === "play" && !anim) offerHint(); };
   $("tutorSkip").onclick = function () { endTutorial("skip"); };
-  $("bHow").onclick = function () { $("pause").hidden = true; beginTutorial(true); };
-  $("bPause").onclick = function () {
-    $("pauseT").textContent = line("howToPlay");
-    $("how1").textContent = line("howTap");
-    $("how2").textContent = line("howPour");
-    $("how3").textContent = line("howMatch");
-    $("bResume").textContent = line("resume");
-    $("bPause").setAttribute("aria-label", line("pause"));
-    $("bHow").setAttribute("aria-label", line("howToPlay"));
-    $("pause").hidden = false;
-  };
-  $("bResume").onclick = function () { $("pause").hidden = true; };
+  $("bHow").onclick = function () { $("settings").hidden = true; beginTutorial(true); };
   $("adNo").onclick = function () { $("adCard").hidden = true; if (view === "play" && !won) Portal.gameplayStart(); };
   $("adYes").onclick = function () {
     $("adCard").hidden = true;
@@ -1101,7 +1131,14 @@
     save(); kick(); draw();
   }
   $("bSound").onclick = function () { if (portalMuted()) return; S.mute = !S.mute; save(); toggles(); if (!S.mute) SFX.sel(); };
-  $("bSettings").onclick = function () { $("settings").hidden = false; labels(); };
+  $("bSettings").onclick = function () {
+    if ($("pauseT")) $("pauseT").textContent = line("howToPlay");
+    if ($("how1")) $("how1").textContent = line("howTap");
+    if ($("how2")) $("how2").textContent = line("howPour");
+    if ($("how3")) $("how3").textContent = line("howMatch");
+    $("settings").hidden = false;
+    labels();
+  };
   $("setX").onclick = function () { $("settings").hidden = true; };
   $("bOpt").onclick = function () {
     if (window.SunnyAnalytics) SunnyAnalytics.setOptOut(!SunnyAnalytics.optedOut());
@@ -1134,7 +1171,7 @@
   });
   window.addEventListener("resize", resize);
 
-  function onPortalReady() { view = "title"; sync(); draw(); kick(); }
+  function onPortalReady() { startPlay(); }
   window.SS = {
     get state() {
       return {

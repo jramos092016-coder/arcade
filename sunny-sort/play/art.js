@@ -21,16 +21,16 @@
   }
   function geom(p, lift) {
     var y = p.y + (lift || 0), w = p.w, h = p.h, x = p.x;
-    var rimH = Math.max(12, Math.min(26, w * 0.16));
-    var topW = w * 0.5, botW = w * 0.34;
+    var rimH = Math.max(14, Math.min(32, w * 0.2));
+    var topW = w * 0.46, botW = w * 0.42;
     var bodyTop = y + rimH * 0.78;
     var bodyBot = y + h * 0.95;
-    var winTop = bodyTop + h * 0.035;
-    var winBot = bodyBot - h * 0.045;
-    var winTopW = w * 0.3, winBotW = w * 0.27;
+    var winTop = bodyTop + h * 0.04;
+    var winBot = bodyBot - h * 0.05;
+    var winTopW = w * 0.4, winBotW = w * 0.36;
     var slots = p.slots || 4;
     var gap = (winBot - winTop) / slots;
-    var r = Math.max(8, Math.min(winBotW * 0.96, gap * 0.5));
+    var r = Math.max(14, Math.min(winTopW * 0.62, (winBot - winTop) * 0.34));
     return {
       x: x, y: y, w: w, h: h, rimH: rimH, topW: topW, botW: botW,
       bodyTop: bodyTop, bodyBot: bodyBot, winTop: winTop, winBot: winBot,
@@ -55,18 +55,36 @@
   function piece(g, x, y, r, kind, bud) {
     if (bud) return budShape(g, x, y, r);
     var col = PAL[kind % PAL.length];
-    if (kind === 0) return berry(g, x, y, r, col);
-    if (kind === 1) return diamondBloom(g, x, y, r, col);
-    if (kind === 2) return squareBloom(g, x, y, r, col);
-    if (kind === 3) return sprout(g, x, y, r, col);
-    if (kind === 4) return starFlower(g, x, y, r, col);
-    if (kind === 5) return heartBloom(g, x, y, r, col);
-    if (kind === 6) return ringBloom(g, x, y, r, col);
-    if (kind === 7) return seedDrop(g, x, y, r, col);
-    if (kind === 8) return dragonfly(g, x, y, r, col);
-    return mushroom(g, x, y, r, col);
+    g.fillStyle = "rgba(40,24,10,0.22)";
+    g.beginPath(); g.ellipse(x + r * 0.06, y + r * 0.82, r * 0.66, r * 0.18, 0, 0, 7); g.fill();
+    var gr = g.createRadialGradient(x - r * 0.34, y - r * 0.4, r * 0.08, x, y + r * 0.15, r * 1.05);
+    gr.addColorStop(0, "#fffef8");
+    gr.addColorStop(0.2, col);
+    gr.addColorStop(0.62, col);
+    gr.addColorStop(1, "rgba(20,10,8,0.45)");
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r * 0.92, 0, 7); g.fill();
+    g.strokeStyle = "rgba(255,255,255,0.7)";
+    g.lineWidth = Math.max(2, r * 0.1);
+    g.beginPath(); g.arc(x, y, r * 0.78, -2.4, -0.7); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.beginPath(); g.ellipse(x - r * 0.28, y - r * 0.36, r * 0.24, r * 0.13, -0.7, 0, 7); g.fill();
+    mark(g, x, y + r * 0.06, r * 0.34, kind);
   }
-
+  function mark(g, x, y, r, kind) {
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    g.strokeStyle = "rgba(40,20,10,0.28)";
+    g.lineWidth = Math.max(1.4, r * 0.22);
+    g.beginPath();
+    var k = kind % 6;
+    if (k === 1) { g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); }
+    else if (k === 2) g.rect(x - r * 0.72, y - r * 0.72, r * 1.44, r * 1.44);
+    else if (k === 3) { g.moveTo(x, y - r); g.lineTo(x + r * 0.95, y + r * 0.8); g.lineTo(x - r * 0.95, y + r * 0.8); g.closePath(); }
+    else if (k === 4) { g.moveTo(x, y - r); g.lineTo(x + r * 0.35, y - r * 0.2); g.lineTo(x + r, y - r * 0.15); g.lineTo(x + r * 0.45, y + r * 0.25); g.lineTo(x + r * 0.6, y + r); g.lineTo(x, y + r * 0.5); g.lineTo(x - r * 0.6, y + r); g.lineTo(x - r * 0.45, y + r * 0.25); g.lineTo(x - r, y - r * 0.15); g.lineTo(x - r * 0.35, y - r * 0.2); g.closePath(); }
+    else if (k === 5) { g.moveTo(x, y + r * 0.7); g.bezierCurveTo(x - r * 1.3, y - r * 0.2, x - r * 0.2, y - r * 1.1, x, y - r * 0.2); g.bezierCurveTo(x + r * 0.2, y - r * 1.1, x + r * 1.3, y - r * 0.2, x, y + r * 0.7); g.closePath(); }
+    else g.arc(x, y, r * 0.62, 0, 7);
+    g.fill(); g.stroke();
+  }
   function budShape(g, x, y, r) {
     g.fillStyle = "rgba(70,50,20,0.13)";
     g.beginPath(); g.ellipse(x, y + r * 0.78, r * 0.46, r * 0.14, 0, 0, 7); g.fill();
@@ -415,6 +433,15 @@
       edgeBlooms(g, W, H);
     }
     bird(g, W * 0.4, horizon - 18, ts, reduce);
+    vignette(g, W, H);
+  }
+  function vignette(g, W, H) {
+    var glow = g.createRadialGradient(W * 0.5, H * 0.28, Math.min(W, H) * 0.08, W * 0.5, H * 0.4, Math.max(W, H) * 0.78);
+    glow.addColorStop(0, "rgba(255, 248, 220, 0.22)");
+    glow.addColorStop(0.45, "rgba(255, 230, 170, 0.04)");
+    glow.addColorStop(1, "rgba(110, 52, 18, 0.30)");
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, H);
   }
 
   function sky(g, W, H) {

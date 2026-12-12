@@ -15,7 +15,6 @@ html, body {
   background: linear-gradient(#8fd4fb, #fff6df 58%, #b7dd8a);
   font-family: Fredoka, "Trebuchet MS", Verdana, sans-serif;
   color: #6a4632;
-  transition: opacity 0.35s ease;
 }
 #ssLoad .sun {
   width: 84px;

@@ -33,34 +33,12 @@
 
 <canvas id="c" aria-label="Sunny Sort board"></canvas>
 
-<div id="tog">
-  <button id="bSound" class="icon is-on" type="button" aria-pressed="true">
-    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M15 9.2a4.2 4.2 0 0 1 0 5.6M17.4 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M16 10l4 4M20 10l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  </button>
-  <button id="bMotion" class="icon is-on" type="button" aria-pressed="false">
-    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="2" fill="currentColor"/><path d="M12 17v3M9.2 14.2l-1.6 1.6M14.8 14.2l1.6 1.6M9.2 17.6l-1.2 1.6M14.8 17.6l1.2 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2.2" fill="currentColor"/><path d="M12 15.2V19M8.8 12.2 7 10.6M15.2 12.2 17 10.6M8.6 16.2 6.8 18M15.4 16.2 17.2 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-  </button>
-  <button id="bLang" class="lang" type="button">ES</button>
-  <button id="bHow" class="lang" type="button" aria-label="How to play">?</button>
-  <button id="bPause" class="icon plain" type="button" aria-label="Pause">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-  </button>
-  <button id="bSettings" class="icon" type="button" aria-label="Settings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-  </button>
-</div>
-
 <header id="hud" hidden>
-  <div class="chip">
-    <span id="hudLevel"></span>
-    <span class="dot" aria-hidden="true">·</span>
-    <span id="hudMoves"></span>
-    <span class="dot" aria-hidden="true">·</span>
-    <span id="hudGarden"></span>
-  </div>
+  <div id="levelLine"><span id="hudLevel"></span><span id="combo" hidden></span></div>
+  <div id="progress" aria-hidden="true"><i id="progressFill"></i></div>
   <p id="hudTip" hidden></p>
+  <span id="hudMoves" hidden></span>
+  <span id="hudGarden" hidden></span>
 </header>
 
 <div id="tutor" hidden>
@@ -142,24 +120,36 @@
 <div id="bar">
   <button id="bUndo" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H5.5A6.5 6.5 0 1 1 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4.5 4.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lUndo"></span></button>
   <button id="bReset" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lReset"></span></button>
-  <button id="bHint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a5.5 5.5 0 0 0-2.2 10.6c.4.3.7.8.7 1.3V17h3v-1.6c0-.5.3-1 .7-1.3A5.5 5.5 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 19.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="lHint"></span></button>
-  <button id="bGarden" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="6.2" r="2.1" fill="currentColor"/><circle cx="12" cy="17.8" r="2.1" fill="currentColor"/><circle cx="6.2" cy="12" r="2.1" fill="currentColor"/><circle cx="17.8" cy="12" r="2.1" fill="currentColor"/></svg><span id="lGarden"></span></button>
-  <button id="bBack" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8 12l6.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lBack"></span></button>
-  <button id="bShop" class="alt" type="button">Shop</button>
+  <button id="bSettings" class="alt" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg></button>
+  <button id="bHint" type="button" hidden><span id="lHint"></span></button>
+  <button id="bGarden" class="alt" type="button" hidden><span id="lGarden"></span></button>
+  <button id="bBack" class="alt" type="button" hidden><span id="lBack"></span></button>
+  <button id="bShop" class="alt" type="button" hidden>Shop</button>
 </div>
 
 <div id="map" class="card" hidden><div class="sheet"><button id="mapX" class="alt" type="button"></button><h3 id="mapT"></h3><div id="mapList"></div></div></div>
 <div id="gateCard" class="card" hidden><div><h3 id="gateT"></h3><p id="gateP"></p><button id="gateOk" type="button"></button></div></div>
-<div id="settings" class="card" hidden><div><p id="privacy"></p><button id="bOpt" type="button"></button><button id="setX" class="alt" type="button"></button></div></div>
-<div id="pause" class="card" hidden>
-  <div>
-    <h3 id="pauseT"></h3>
-    <div class="howrow"><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how1"></p></div>
-    <div class="howrow"><div class="minipot"><i class="b"></i></div><span class="howarrow" aria-hidden="true">→</span><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how2"></p></div>
-    <p id="how3"></p>
-    <button id="bResume" type="button"></button>
+<div id="settings" class="card" hidden><div>
+  <h3 id="pauseT"></h3>
+  <div class="howrow"><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how1"></p></div>
+  <div class="howrow"><div class="minipot"><i class="b"></i></div><span class="howarrow" aria-hidden="true">→</span><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how2"></p></div>
+  <p id="how3"></p>
+  <button id="bHow" type="button" aria-label="How to play">?</button>
+  <div id="setRow">
+    <button id="bSound" class="icon is-on" type="button" aria-pressed="true">
+      <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M15 9.2a4.2 4.2 0 0 1 0 5.6M17.4 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M16 10l4 4M20 10l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button id="bMotion" class="icon is-on" type="button" aria-pressed="false">
+      <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2.2" fill="currentColor"/></svg>
+    </button>
+    <button id="bLang" class="lang" type="button">ES</button>
   </div>
-</div>
+  <p id="privacy"></p>
+  <button id="bOpt" type="button"></button>
+  <button id="setX" class="alt" type="button"></button>
+</div></div>
 <div id="shop" class="card" hidden><div class="sheet"><h3 id="shopTitle"></h3><div id="shopList"></div>
   <button id="bRestore" type="button" data-store-backend="storekit" hidden></button>
   <form id="codeForm" data-store-backend="code" hidden><input id="codeIn" autocomplete="off"><button id="bRedeem" type="button"></button><p id="codeMsg"></p></form>
