@@ -4,7 +4,7 @@
 function chapterBits(stage){
   stage=Math.max(1,stage|0);
   var ch=Math.floor((stage-1)/10)+1, n=((stage-1)%10)+1;
-  var wave=Math.min(30, 10+((stage-1)%10)*2);
+  var wave=5+Math.floor((((stage-1)%10)+2)/2);
   return {ch:ch, n:n, wave:wave, label:'Chapter '+ch+' · Stage '+n+'/10'};
 }
 function fuseBoard(board, i, j){
@@ -65,7 +65,7 @@ function waveN(){return chapterBits(dstage()).wave;}
 function syncSwarm(){
   var st=dstage();
   if(swarm.stage===st&&swarm.length)return;
-  var n=waveN(), boss=st%10===0, count=boss?8:n, now=performance.now();
+  var n=waveN(), boss=st%10===0, count=boss?4:n, now=performance.now();
   swarm=[];swarm.stage=st;
   for(var i=0;i<count;i++){
     var isBoss=boss&&i===0;
@@ -81,11 +81,18 @@ root.drawSwarm=function(cx,W,H,clock){
   syncSwarm();
   var dt=lastClock?Math.min(0.05,(clock-lastClock)/1000):0.016;lastClock=clock;
   var now=performance.now();
-  for(var i=0;i<swarm.length;i++){
-    var s=swarm[i];if(s.dead){if(root.PFoeDead)root.PFoeDead(cx,s,W,H,now,i,swarm.stage);continue;}
-    if(now<s.born+s.delay*1000)continue;
-    var cap=s.boss?0.62:0.56;
-    if(s.y<cap)s.y+=dt*(s.boss?0.12:0.2);
+  var SLN=[[.60,.63],[.84,.60],[.36,.62],[.48,.43],[.76,.43]],SLB=[[.32,.64],[.88,.62],[.42,.44]],BOSSP=[.62,.55];
+  var desk=root.VW&&root.VH&&root.VW/root.VH>1.25,SL=swarm.stage%10===0?SLB:SLN,rk=0,ord=[];
+  for(var q=0;q<swarm.length;q++){var t=swarm[q];
+    if(t.dead){if(root.PFoeDead)root.PFoeDead(cx,t,W,H,now,q,swarm.stage);continue;}
+    if(now<t.born+t.delay*1000)continue;
+    var tg=t.boss?BOSSP:SL[rk++];
+    if(!tg){t.y=-0.4;t.arr=false;continue;}
+    var tx=desk?0.4+(tg[0]-0.26)*0.75:tg[0];
+    t.x+=(tx-t.x)*Math.min(1,dt*3.5);t.y+=(tg[1]-t.y)*Math.min(1,dt*2.6);t.arr=Math.abs(t.y-tg[1])<0.015;ord.push(q);}
+  ord.sort(function(a,b){return swarm[a].y-swarm[b].y;});
+  for(var oi=0;oi<ord.length;oi++){
+    var i=ord[oi],s=swarm[i];
     s.ox*=Math.exp(-dt*8);
     var sz=s.boss?168:96;
     var x=s.x*W+Math.sin(clock/380+i)*8+s.ox, y=(root.YM?root.YM(s.y):s.y)*H;
@@ -130,7 +137,7 @@ function tickRewards(){
   if(foe){
     foe.flash=performance.now()+160;foe.ox+=crit?36:22;
     fxs.push({x:0.28,y:0.74,tx:foe.x,ty:foe.y,age:0,crit:crit,shot:foe.kind===2});
-    popNum(crit?'CRIT '+gold:'+'+gold,crit?'#ffe56a':'#ffd56a',foe.x,foe.y);
+    popNum(crit?'CRIT '+gold:'+'+gold,crit?'#ff9a2a':'#ffd56a',foe.x,foe.y-0.12);
     if(crit||foe.boss)addShake(foe.boss?12:7);
     if(foe.hp<=0){foe.dead=true;for(var i=0;i<8;i++)coins.push({x:foe.x,y:foe.y,a:i,age:0,poof:i<3});}
   }else popNum('+'+gold,'#ffd56a');
@@ -147,8 +154,8 @@ function tickRewards(){
 function dstage(){return root.CFStage?root.CFStage():((root.g&&g.s&&g.s.stage)||1);}
 function syncKills(){if(!root.g||!g.s||!g.s.picked||!root.CFFoeFrac)return;var e=root.CFFoeFrac();if(e==null)return;syncSwarm();var n=swarm.length;if(!n)return;
  var want=Math.round((1-e)*n);if(e>0&&want>=n)want=n-1;var boss=null,i;for(i=0;i<n;i++)if(swarm[i].boss)boss=swarm[i];
- if(boss&&!boss.dead)boss.hp=Math.max(0,Math.ceil(boss.max*e));var dead=n-alive();
- while(dead<want){var f=null;for(var j=0;j<n;j++){var s=swarm[j];if(s.dead||(s.boss&&e>0))continue;if(!f||(f.boss&&!s.boss)||(!s.boss&&s.y>f.y))f=s;}if(!f)break;f.dead=true;f.hp=0;for(var c=0;c<8;c++)coins.push({x:f.x,y:f.y,a:c,age:0,poof:c<3});dead++;}}
+ if(boss&&!boss.dead)boss.hp=Math.max(0,Math.ceil(boss.max*e));var dead=n-alive(),kn=0;
+ while(dead<want){var f=null;for(var j=0;j<n;j++){var s=swarm[j];if(s.dead||(s.boss&&e>0))continue;if(!f||(f.boss&&!s.boss)||(!s.boss&&s.y>f.y))f=s;}if(!f)break;f.dead=true;f.hp=0;for(var c=0;c<5;c++)coins.push({x:f.x,y:f.y,a:c,age:0,poof:false});dead++;kn++;if(kn>=2)break;}}
 function crestPower(){
   var b=(g.s&&g.s.crestBoard)||[], p=0;
   for(var i=0;i<b.length;i++)p+=b[i].t||1;
@@ -235,8 +242,8 @@ function drawFx(){
   for(var i=nums.length-1;i>=0;i--){
     var n=nums[i];n.age+=16;if(n.age>700){nums.splice(i,1);continue;}
     var k=n.age/700;
-    c.globalAlpha=1-k;c.font='900 '+(42-k*10)+'px Cinzel,serif';c.textAlign='center';
-    c.lineWidth=6;c.strokeStyle='#1a0c08';c.strokeText(n.t,n.x*W,(root.YM?root.YM(n.y):n.y)*H-k*48);
+    var cr=n.t.indexOf('CRIT')===0,sz=cr?66*(k<0.1?0.55+4.5*k:1.0+0.2*(0.1-Math.min(k,0.1))-0.18*(k-0.1)):(42-k*10);c.globalAlpha=Math.min(1,(1-k)*1.4);c.font='900 '+sz+'px Cinzel,serif';c.textAlign='center';
+    c.lineWidth=cr?9:6;c.strokeStyle='#1a0c08';c.strokeText(n.t,n.x*W,(root.YM?root.YM(n.y):n.y)*H-k*48);
     c.fillStyle=n.c;c.fillText(n.t,n.x*W,(root.YM?root.YM(n.y):n.y)*H-k*48);
   }
   c.globalAlpha=1;

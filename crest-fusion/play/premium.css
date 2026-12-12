@@ -54,3 +54,6 @@ html body #app .tabs button[data-n=pass] .nl::before{background-image:url(pa/ico
 html body .crest .cgem{display:block;width:74%;height:auto;margin:2px auto 0;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,200,90,.6))}
 html body .crest small{display:block;font:700 9px Cinzel,serif;color:#ffe6a0;text-shadow:0 1px 2px #000}
 @media (min-aspect-ratio:5/4){#pside{top:24%;left:10px}#pside .psb{width:70px;font-size:11px}#pside .psb img{width:58px;height:58px}}
+
+#pside{top:27%!important;gap:2px!important;opacity:.82}#pside .psb{width:42px!important;font-size:0!important}#pside .psb img{width:36px!important;height:36px!important}
+@media (min-aspect-ratio:5/4){#pside{top:24%!important}#pside .psb{width:52px!important}#pside .psb img{width:44px!important;height:44px!important}}

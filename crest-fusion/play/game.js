@@ -44,8 +44,8 @@ function stepPool(dt){var sec=dt/1000;for(var i=0;i<POOL.length;i++){var p=POOL[
 function drawPool(){for(var i=0;i<POOL.length;i++){var p=POOL[i];if(!p.on)continue;var k=p.age/p.life,a=k>0.6?Math.max(0,1-(k-0.6)/0.4):1,r=p.r*(k>0.6?Math.max(0.2,1-(k-0.6)/0.4):1);cx.globalAlpha=a;if(p.star)drawStar(p.x,p.y,r*2.2,p.c);else blob(p.x,p.y,r,p.c);}cx.globalAlpha=1;}
 function stepFloats(dt){for(var i=0;i<NF.length;i++){var f=NF[i];if(!f.on)continue;f.age+=dt;if(f.age>=f.life)f.on=false;}}
 function drawFloats(){var E=window.Ease;for(var i=0;i<NF.length;i++){var f=NF[i];if(!f.on)continue;var k=Math.min(1,f.age/f.life),rise=32*E.outCubic(k),fade=k<0.6?1:Math.max(0,1-(k-0.6)/0.4),sc=1;
-  if(f.big){var p=Math.min(1,f.age/180);sc=p<0.5?1+0.6*(p/0.5):1.3-0.3*((p-0.5)/0.5);}
-  cx.save();cx.globalAlpha=fade;cx.translate(f.x,f.y0-rise);cx.scale(sc,sc);cx.font='900 '+(f.big?28:20)+'px Cinzel,serif';cx.textAlign='center';cx.lineWidth=5;cx.strokeStyle='#24143f';cx.strokeText(f.text,0,0);cx.fillStyle=f.c;cx.fillText(f.text,0,0);cx.restore();}
+  if(f.big){var p=Math.min(1,f.age/(f.crit?240:180));sc=f.crit?(p<0.4?0.5+1.5*(p/0.4):2.0-0.7*((p-0.4)/0.6)):(p<0.5?1+0.6*(p/0.5):1.3-0.3*((p-0.5)/0.5));}
+  cx.save();cx.globalAlpha=fade;cx.translate(f.x,f.y0-rise);cx.scale(sc,sc);cx.font='900 '+(f.crit?42:f.big?28:20)+'px Cinzel,serif';cx.textAlign='center';cx.lineWidth=f.crit?7:5;cx.strokeStyle='#24143f';cx.strokeText(f.text,0,0);cx.fillStyle=f.c;cx.fillText(f.text,0,0);cx.restore();}
  cx.globalAlpha=1;cx.textAlign='left';}
 
 function drawStar(x,y,r,col){cx.save();cx.translate(x,y);cx.fillStyle=col;cx.beginPath();
@@ -98,7 +98,7 @@ function buzz(n){if(navigator.vibrate)navigator.vibrate(n)}var hitStop=0;window.
 function burst(x,y,c,n){if(window.Juice&&Juice.sparkCount)n=Juice.sparkCount(n,RM());emit(x,y,Math.min(n|0,20),c,false);}
 function confetti(x,y,n){if(window.Juice&&Juice.sparkCount)n=Juice.sparkCount(n,RM());emit(x,y,Math.min(n|0,60),'#ffd54a',true);}
 function float(x,y,t,c,big){var f=null;for(var i=0;i<NF.length;i++)if(!NF[i].on){f=NF[i];break;}if(!f)f=NF[0];
- f.on=true;f.x=x+(Math.random()-0.5)*24;f.y0=y;f.text=String(t);f.big=!!big;f.age=0;f.life=700;f.c=big?'#ffe56a':(c||'#fff');}
+ f.on=true;f.x=x+(Math.random()-0.5)*24;f.y0=y;f.text=String(t);f.big=!!big;f.crit=(c==='#ff8a1a');f.age=0;f.life=f.crit?950:700;f.c=big?(f.crit?'#ff8a1a':'#ffe56a'):(c||'#fff');}
 var combo=null;// combo chip waits until any banner finishes, so top-of-screen text never stacks
 var flyers=[],rings=[],banner=null,pulse={gold:0,gems:0};
 function hudPos(id){var el=$(id),a=$('app').getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left+16,y:r.top-a.top+r.height/2}}

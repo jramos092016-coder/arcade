@@ -25,7 +25,7 @@ root.CFRibIcon=function(){var up=g.nextGoals().filter(function(x){return x.k==='
 var hold=null,intro=0,lossAt={},bossShown=0;
 root.CFStage=function(){if(hold&&hold.stage)return hold.stage;if(root.curE&&curE.stage)return curE.stage;return g.s.stage||1;};
 root.CFFoeFrac=function(){if(hold&&hold.win)return 0;if(!root.curE)return null;return Math.max(0,Math.min(1,root.eHP==null?1:eHP));};
-function bits(st){var ch=Math.floor((st-1)/10)+1,n=((st-1)%10)+1;return{ch:ch,n:n,boss:n===10,wave:n===10?8:Math.min(30,10+(n-1)*2)};}
+function bits(st){var ch=Math.floor((st-1)/10)+1,n=((st-1)%10)+1;return{ch:ch,n:n,boss:n===10,wave:n===10?4:5+Math.floor((n+1)/2)};}
 function region(st){var R=Game.REGIONS||[];return R[Math.min(R.length-1,Math.floor((st-1)/10))]||{name:'Moonlit Wilds',boss:'Slime King'};}
 root.CFGoalLabel=function(b){var B=bits(CFStage());return B.boss?CFT('Chapter {0} ({1}/10) · Boss',B.ch,B.n):CFT('Chapter {0} ({1}/10) · Defeat {2}',B.ch,B.n,B.wave);};
 function foeLv(st){return Math.max(1,Math.round(st*0.9));}
@@ -65,7 +65,7 @@ function openPath(st,anim,auto){var B=bits(st),el=layer('cfpath');
 root.CFOpenPath=function(){openPath(g.s.stage,false,false);};
 function nodeCard(i){var cur=g.s.stage,B=bits(cur),st=(B.ch-1)*10+i+1,b2=bits(st),el=$('cfpath');if(!el)return;var old=el.querySelector('.cfnode');if(old)old.remove();
  var state=st<cur?CFT('Cleared'):st===cur?'':CFT('Locked');var d=document.createElement('div');d.className='cfnode';
- d.innerHTML='<b>'+(b2.boss?CFT('Stage {0} · Boss',b2.n):CFT('Stage {0}',b2.n))+'</b><div class=cffoes>'+(b2.boss?bossArt(st,0.45):foesFor(st).map(function(m){return foeIcon(m,0.5);}).join(''))+'</div><small>'+(b2.boss?E(CFT('{0} + 7 minions',region(st).boss)):CFT('{0} foes',b2.wave))+' · '+lvl()+' '+foeLv(st)+'</small>'+(state?'<em>'+state+'</em>':'<button class=btn id=cfchal>'+CFT('Challenge')+'</button>');
+ d.innerHTML='<b>'+(b2.boss?CFT('Stage {0} · Boss',b2.n):CFT('Stage {0}',b2.n))+'</b><div class=cffoes>'+(b2.boss?bossArt(st,0.45):foesFor(st).map(function(m){return foeIcon(m,0.5);}).join(''))+'</div><small>'+(b2.boss?E(CFT('{0} + 3 minions',region(st).boss)):CFT('{0} foes',b2.wave))+' · '+lvl()+' '+foeLv(st)+'</small>'+(state?'<em>'+state+'</em>':'<button class=btn id=cfchal>'+CFT('Challenge')+'</button>');
  el.querySelector('.cfpbox').appendChild(d);var cb=$('cfchal');if(cb)cb.onclick=function(e){e.stopPropagation();hide('cfpath');tab='battle';ui();};}
 /* stage clear */
 function stars(){var h=root.hHP==null?1:hHP;return h>=0.6?3:h>=0.3?2:1;}
@@ -127,7 +127,7 @@ var oRB=root.runBattle;root.runBattle=function(){var r=oRB.apply(this,arguments)
 var shots=[],lastCall=0;
 function front(){var sw=root.CrestRealm&&CrestRealm.swarm?CrestRealm.swarm():[],f=null,now=performance.now();for(var i=0;i<sw.length;i++){var s=sw[i];if(s.dead||now<s.born+s.delay*1000)continue;if(!f||s.y>f.y)f=s;}return f;}
 function others(n){var sw=root.CrestRealm&&CrestRealm.swarm?CrestRealm.swarm():[],o=[];for(var i=0;i<sw.length&&o.length<n;i++)if(!sw[i].dead)o.push(sw[i]);return o;}
-function tpos(s){var W=root.VW||390,H=root.VH||600,YM=root.YM||function(v){return v;};if(!s)return{x:W*0.62,y:H*0.45};if(s.boss)return{x:W*0.62,y:YM(s.y)*H-110};return{x:s.x*W+s.ox,y:YM(s.y)*H-34};}
+function tpos(s){var W=root.VW||390,H=root.VH||600,YM=root.YM||function(v){return v;};if(!s)return{x:W*0.62,y:H*0.45};if(s.boss)return{x:W*0.62,y:YM(s.y)*H-110};return{x:s.x*W+s.ox,y:YM(s.y)*H-60};}
 function hpos(){var h=root.hero||{x:100,y:400};return{x:h.x+20,y:h.y-30};}
 function cast(m,crit,vis){var now=performance.now(),t=front(),T=tpos(t),Hp=hpos();if(root.Premium)Premium.heroAtk=now+260;
  var s={fx:m.fx,t0:now,dur:m.fx==='heal'?700:m.fx==='bolt'||m.fx==='smite'?420:m.fx==='cleave'||m.fx==='whirl'?360:300,x1:Hp.x,y1:Hp.y,x2:T.x,y2:T.y,crit:crit};
@@ -148,11 +148,11 @@ function drawShots(c){var now=performance.now();for(var i=shots.length-1;i>=0;i-
  else if(s.fx==='heal'){if(k<=1){for(var p=0;p<10;p++){var ax=s.x1-20+((p*37)%60),ay=s.y1+40-kk*90-((p*23)%40);c.fillStyle='rgba(110,255,150,'+(1-kk)+')';c.beginPath();c.arc(ax,ay,3+(p%3),0,7);c.fill();}c.strokeStyle='rgba(110,255,150,'+(1-kk)+')';c.lineWidth=4;c.beginPath();c.ellipse(s.x1-20,s.y1+60,30+kk*50,10+kk*14,0,0,7);c.stroke();}}
  else if(s.fx==='cleave'||s.fx==='whirl'){if(k<=1){c.strokeStyle='rgba(255,214,120,'+(1-kk)+')';c.shadowColor='#ffb43a';c.shadowBlur=16;c.lineCap='round';c.lineWidth=s.crit?12:8;c.beginPath();if(s.fx==='cleave')c.arc(s.x2,s.y2,38+kk*30,-2.6+kk*0.6,-0.2+kk*0.9);else{c.arc(s.x2,s.y2,30+kk*40,kk*9,kk*9+4.2);}c.stroke();if(s.fx==='whirl'){c.beginPath();c.ellipse(s.x1-20,s.y1+50,50+kk*30,16+kk*8,0,kk*12,kk*12+4);c.stroke();}}}
  c.restore();}}
-var FSC={slime:0.95,mushroom:0.72,goblin:0.82,golem:0.8};
+
 function lvTags(c,W,H,clock){var sw=root.CrestRealm&&CrestRealm.swarm?CrestRealm.swarm():[],now=performance.now(),st=CFStage(),YM=root.YM||function(v){return v;};c.save();c.font='800 10px Cinzel,serif';c.textAlign='center';c.globalAlpha=0.9;
  for(var i=0;i<sw.length;i++){var s=sw[i];if(s.dead||now<s.born+s.delay*1000)continue;var feet=YM(s.y)*H,x,y,t;if(feet<(root.VW<root.VH?150:0)+60)continue;
-  if(s.boss){x=(root.VW||W)*0.62;y=feet-272;t=CFT('BOSS')+' '+lvl()+' '+(foeLv(st)+3);}
-  else{var m=MON[(s.kind+Math.floor((st-1)/3))%4],d=META.foe&&META.foe[m]&&META.foe[m].walk,py=d?d.py*FSC[m]:60;x=s.x*W+Math.sin(clock/380+i)*8+s.ox;y=feet-py-4;t=lvl()+' '+foeLv(st);}
+  if(s.boss){x=(root.VW||W)*0.62;y=feet-(root.PBossH||270)-30;t=CFT('BOSS')+' '+lvl()+' '+(foeLv(st)+3);}
+  else{var m=MON[(s.kind+Math.floor((st-1)/3))%4],d=META.foe&&META.foe[m]&&META.foe[m].walk,py=d?d.py*(root.PSC?PSC(m):1)*0.78:60;x=s.x*W+Math.sin(clock/380+i)*8+s.ox;y=feet-py-4;t=lvl()+' '+foeLv(st);}
   var w=c.measureText(t).width+10;c.fillStyle=s.boss?'rgba(90,10,20,.85)':'rgba(10,6,20,.7)';c.beginPath();c.roundRect(x-w/2,y-11,w,14,7);c.fill();c.fillStyle=s.boss?'#ffb0a0':'#ffe7a8';c.fillText(t,x,y);}c.restore();}
 var oDS=root.drawSwarm;if(oDS)root.drawSwarm=function(c,W,H,clock){oDS.apply(this,arguments);try{if(typeof tab==='undefined'||tab==='battle'){lvTags(c,W,H,clock);drawShots(c);}}catch(e){}};
 /* ---------- UI: World tab path, goal hud tap, tutorial text, notices badge label ---------- */

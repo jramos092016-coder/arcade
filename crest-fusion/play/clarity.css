@@ -71,3 +71,6 @@ body.cfov #cfhint,body.cfov #wb,body.cfov .wtip{display:none!important}
 .cflbox .cfstat b{display:inline;font:800 13px system-ui,sans-serif;color:#ffe7a8}.cflbox{width:min(90%,350px)}.cflbox p{margin:4px 0 2px}
 .cfcbox b{font-size:36px!important;line-height:1.1;white-space:nowrap}
 .cfsk b{font-size:10px}
+
+html body #cfhint,html body #wb,html body #note{top:auto!important;bottom:176px!important;left:auto!important;right:8px!important;transform:none!important;max-width:230px;width:auto;font-size:11px!important;padding:4px 10px!important;border-radius:10px!important;opacity:.92;pointer-events:none;line-height:1.25}
+html body #note{padding:4px 10px!important}html body #note button{display:none}
