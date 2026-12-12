@@ -288,3 +288,6 @@ body>.cftut-finger{z-index:9999!important}
 #cftutbar,.cftut-finger{display:none!important}
 
 #cf8bar{top:40px;bottom:auto}
+
+#cfcont8{position:absolute;left:0;right:0;top:40%;z-index:61;display:none;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity .2s;pointer-events:none}#cfcont8.on{opacity:1}#cfcont8 .btn{pointer-events:auto;padding:12px 28px;font:900 18px Cinzel,serif;border-radius:16px;border:2px solid #ffd54a;background:linear-gradient(#ffb84a,#d9791a);color:#2a1204;box-shadow:0 4px 0 #6a3a08,0 0 18px #ffcf5a88;cursor:pointer}#cfcont8 small{color:#f3e2b8;font:700 12px Cinzel,serif;text-shadow:0 1px 0 #000;pointer-events:none}
+#cfkg{width:52px;height:52px;margin-bottom:34px;border-radius:50%;border:2px solid #7fd0ff;background:rgba(20,10,50,.85);color:#d8f0ff;font:900 9px/1.1 Cinzel,serif;cursor:pointer}#cfkg s{text-decoration:none;font-size:10px;opacity:.85}#cfkg.on{background:#1f5f8a;color:#fff}

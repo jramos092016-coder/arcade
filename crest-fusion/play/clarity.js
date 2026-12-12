@@ -68,6 +68,7 @@ function nodeCard(i){var cur=g.s.stage,B=bits(cur),st=(B.ch-1)*10+i+1,b2=bits(st
  d.innerHTML='<b>'+(b2.boss?CFT('Stage {0} · Boss',b2.n):CFT('Stage {0}',b2.n))+'</b><div class=cffoes>'+(b2.boss?bossArt(st,0.45):foesFor(st).map(function(m){return foeIcon(m,0.5);}).join(''))+'</div><small>'+(b2.boss?E(CFT('{0} + 3 minions',region(st).boss)):CFT('{0} foes',b2.wave))+' · '+lvl()+' '+foeLv(st)+'</small>'+(state?'<em>'+state+'</em>':'<button class=btn id=cfchal>'+CFT('Challenge')+'</button>');
  el.querySelector('.cfpbox').appendChild(d);var cb=$('cfchal');if(cb)cb.onclick=function(e){e.stopPropagation();hide('cfpath');tab='battle';ui();};}
 /* stage clear */
+function showCont(st){var el=layer('cfcont8');el.innerHTML='<button type=button class=btn id=cfcontb>\u25B6 '+CFT('Continue')+'</button><small>'+nextLine(st)+'</small>';showEl(el);var bt=$('cfcontb');if(bt)bt.onclick=function(e){e.stopPropagation();hide('cfcont8',0);hold=null;};}
 function stars(){var h=root.hHP==null?1:hHP;return h>=0.6?3:h>=0.3?2:1;}
 function nextLine(st){var B=bits(st);if(B.boss)return CFT('Next: Chapter {0} · Stage 1',B.ch+1);var n=bits(st+1);return n.boss?CFT('Next: BOSS · {0}',region(st+1).boss):CFT('Next: Stage {0} · Defeat {1} foes',n.n,n.wave);}
 function showClear(st,r){hide('cfbanner',0);var el=layer('cfclear'),s=stars(),B=bits(st);var star=function(on,i){return '<svg class="st'+(on?' on':'')+'" style="animation-delay:'+(150+i*180)+'ms" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9z"/></svg>';};
@@ -106,6 +107,7 @@ function showLoss(r,info){var el=layer('cfloss'),up=g.nextGoals().filter(functio
   +'<div class=cftip>'+(root.CFNoInput?'<b class=cfnt>'+CFT('Tap your moves or turn on Auto')+'</b>':CFT('Tip')+': '+CFT(TIPS[heroCls()]))+'</div>'+(up?'<small>'+(gap?E(CFT('Need {0} more gold for the next {1} level.',Game.fmt(gap),CFT(mv2.name))):E(CFT('You can afford a {0} upgrade now!',CFT(mv2.name))))+'</small>':'')
   +'<div class=row><button class=btn id=cflup>'+CFIcon(mv2.ico,16)+' '+E(CFT('Upgrade {0}',CFT(mv2.name)))+'</button><button class=btn id=cflgo>'+CFT('Fight Again')+'</button></div><a id=cflfu>'+CFT('Fuse crests')+(crest>1?' ('+crest+')':'')+'</a></div>';
  try{var c8=g.s.cf8;if(st===5&&c8&&c8.step&&c8.step<99&&c8.wall===1){var bx=el.querySelector('.cflbox');if(bx){var pp=bx.querySelector('p');if(pp)pp.textContent='The Bramblejaw wave on Stage 5 is far stronger than your Minotaur right now. That is expected.';var ul=bx.querySelector('.cfstat');if(ul)ul.style.display='none';var tp=bx.querySelector('.cftip');if(tp)tp.innerHTML='Upgrade <strong>Horn Charge</strong> once, then tap <strong>Fight Again</strong>. One upgrade is enough to win.';tp.style.fontStyle='normal';tp.style.fontSize='14px';tp.style.color='#ffe7a8';var sm=bx.querySelector('small');if(sm)sm.style.display='none';var fu=bx.querySelector('#cflfu');if(fu)fu.style.display='none';}}}catch(e){}
+ try{var X9=root.CF8,hs9=X9&&X9.hs&&X9.hs(),fe9=X9&&X9.foeEl(st),c9=g.s.cf8||{};if(hs9&&fe9&&st>10&&!(c9.step>0&&c9.step<99)&&X9.mult(fe9,hs9.el)>1){var tp9=el.querySelector('.cftip');if(tp9){tp9.innerHTML='<b class=cfnt>'+E(fe9)+' foes are strong against your '+E(heroName())+'.</b> Another hero may do better here.';}}}catch(e){}
  showEl(el);try{if(root.CFNoInput&&!g.s.cfAutoSeen){g.s.cfFlash=1;var ab=document.getElementById('cfauto');if(ab)ab.classList.add('flash');}}catch(e){}$('cflup').onclick=function(){if(up&&g.s.gold>=up.need){g.quickUpgrade();}else{tab='skills';ui();}try{save();}catch(e){}$('cflup').textContent='\u2713';};
  $('cflgo').onclick=function(){hide('cfloss');hold=null;};
  $('cflfu').onclick=function(){hide('cfloss');tab='fusion';ui();};
@@ -114,9 +116,10 @@ root.defeatUI=function(){};
 /* ---------- hooks into the battle loop ---------- */
 var oTF=root.trackFight;root.trackFight=function(r){try{if(oTF)oTF(r);}catch(e){}
  try{if(!r||!g.s.picked||r.replay)return;var st=(r.enemy&&r.enemy.stage)||g.s.stage-1;
-  if(r.win){hide('cfloss',0);var hh=hold={stage:st,win:true,t0:Date.now(),until:Date.now()+2900};showClear(st,r);setTimeout(function(){if(hold!==hh)return;hide('cfclear');openPath(Math.min(g.s.stage,st+1),true,true);},1300);setTimeout(function(){if(hold!==hh)return;hide('cfpath');hold=null;},2900);}
-  else{var first=lossAt[st]!==1;lossAt[st]=1;var sw=(root.CrestRealm&&CrestRealm.swarm)?CrestRealm.swarm():[],n=sw.length||bits(st).wave,e=root.eHP==null?1:eHP,kl=Math.max(0,Math.min(n-1,Math.round((1-e)*n)));showLoss(r,{kills:kl,total:n});hold={stage:0,win:false,t0:Date.now(),until:Date.now()+(first?9000:5000)};if(root.CrestRealm&&CrestRealm.reset)CrestRealm.reset();}}catch(e){}};
+  if(r.win){hide('cfloss',0);var X8w=root.CF8,c8w=X8w&&X8w.cf8(),tutOn=!!(c8w&&c8w.step>0&&c8w.step<99),manual=!tutOn&&(!(X8w&&X8w.kgOn())||bits(st+1).boss||st===20);var hh=hold={stage:st,win:true,t0:Date.now(),until:manual?1e15:Date.now()+2900,need:manual?'#cfcont8.on':null};showClear(st,r);if(manual){showCont(st);}else{setTimeout(function(){if(hold!==hh)return;hide('cfclear');openPath(Math.min(g.s.stage,st+1),true,true);},1300);setTimeout(function(){if(hold!==hh)return;hide('cfpath');hold=null;},2900);}}
+  else{var first=lossAt[st]!==1;lossAt[st]=1;var sw=(root.CrestRealm&&CrestRealm.swarm)?CrestRealm.swarm():[],n=sw.length||bits(st).wave,e=root.eHP==null?1:eHP,kl=Math.max(0,Math.min(n-1,Math.round((1-e)*n)));showLoss(r,{kills:kl,total:n});hold={stage:0,win:false,t0:Date.now(),until:Date.now()+(first?9000:5000)};var c8l=root.CF8&&CF8.cf8();if(!(c8l&&c8l.step>0&&c8l.step<99)){hold.until=1e15;hold.need='#cfloss.on';var lbx=$('cfloss');if(lbx)clearTimeout(lbx._h);}if(root.CrestRealm&&CrestRealm.reset)CrestRealm.reset();}}catch(e){}};
 var oHold=root.battleHold;root.battleHold=function(){var now=Date.now();
+ if(hold&&hold.need&&!document.querySelector(hold.need))hold=null;
  if(hold){if(now<hold.until)return true;if(hold.win){hide('cfclear');hide('cfpath');}hold=null;}
  if(typeof oHold==='function'&&oHold())return true;
  var st=g.s.stage;if(st%10===0&&bossShown!==st&&g.s.picked&&!(g.campaignDone&&g.campaignDone())){bossShown=st;showBoss(st);intro=now+2300;}
@@ -169,7 +172,7 @@ function tick(){try{ensureSig();var gh=$('goalhud');if(gh&&!gh._cf){gh._cf=1;gh.
  var fg=document.querySelector('.cftut-finger');if(fg&&!fg._glove){fg._glove=1;fg.innerHTML='<svg viewBox="0 0 96 96" width="92" height="92"><g stroke="#2a1a5e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M4 38h46a8 8 0 010 16H4a6 6 0 010-16z" fill="#fff"/><rect x="42" y="30" width="44" height="44" rx="15" fill="#fff"/><path d="M52 34v-6a6 6 0 0112 0v6M66 34v-8a6 6 0 0112 0v10" fill="#fff"/><path d="M50 56h26M50 64h26" fill="none" stroke-width="2.5" opacity=".35"/><rect x="48" y="72" width="34" height="16" rx="5" fill="#ffd54a"/></g></svg>';}
  var sk=$('cftutskip');if(sk&&sk.textContent!==CFT('Skip tutorial'))sk.textContent=CFT('Skip tutorial');
  skillBar();pill();}catch(e){}}
-setInterval(tick,150);setInterval(function(){var on=!!document.querySelector('#cfbanner.on,#cfpath.on,#cfclear.on,#cfboss.on,#cfloss.on');document.body.classList.toggle('cfov',on);},100);
+setInterval(function(){try{if(AUTO&&!(root.CF8&&CF8.autoOK&&CF8.autoOK()))AUTO=false;}catch(e){}tick();},150);setInterval(function(){var on=!!document.querySelector('#cfbanner.on,#cfpath.on,#cfclear.on,#cfboss.on,#cfloss.on');document.body.classList.toggle('cfov',on);},100);
 /* re-render the hero picker so the first view shows roles + moves */
 try{var pk=$('pick');if(pk&&pk.style.display!=='none'&&pk.querySelector('.hcard')&&!pk.querySelector('.pkx')&&typeof showPick==='function'&&!g.s.picked)showPick();}catch(e){}
 root.CFClarity={hold:function(){return hold;},openPath:openPath,banner:banner,showBoss:showBoss,moves:moves,heroCls:heroCls};
@@ -220,7 +223,7 @@ function sk(id){return (Game.SKILLS||[]).filter(function(k){return k.id===id;})[
 function unl(id){try{return g.unlocked().some(function(k){return k.id===id;});}catch(e){return false;}}
 function cdMs(k){return (k.cd+1)*1100;}
 function liveOK(){if(Q&&Q.get&&(Q.get('lvl')||Q.get('view')))return !!g.s.picked;if(!g.s.picked)return false;if(g.campaignDone&&g.campaignDone())return false;return true;}
-var HPX=2.5,ATX=0.42,AUTOLAG=2000;var cds={};/* real-time cooldown left (ms) for the two moves */
+var HPX=2.5,ATX=0.42,CASTM=0.45,TURNM=1.6,AUTOLAG=2000;var cds={};/* real-time cooldown left (ms) for the two moves */
 function lvOf(k){return g.skillPower?g.skillPower(k.id):(1+0.1*((g.s.skillLv[k.id])||0));}
 function floorD(st){return Math.max(1,Math.round(st.atk*(Game.DMG_FLOOR||0.1)));}
 function moveVal(k){if(!L||!k)return 0;var st=L.st;if(k.kind==='heal')return Math.round(st.hp*k.pow*lvOf(k)*L.hm);if(k.kind==='buff')return 0;if(k.kind==='dot')return Math.round(st.atk*k.pow*lvOf(k)*L.cm);return Math.max(floorD(st),Math.round(st.atk*k.pow*lvOf(k)*L.buff*L.cm-L.e.def));}
@@ -235,7 +238,7 @@ root.runBattle=function(){if(!liveOK()){L=null;return prevRB.apply(this,argument
  L={taps:0,au:0,stage:st,e:E,st:g.stats(),hp:0,ehp:E.hp,t:0,cds:{},buff:1,dot:0,done:false,win:false,next:performance.now()+350,big:big,
   rot:g.s.equipped.map(sk).filter(function(k){return k&&big.indexOf(k.id)<0;}),
   pas:{dodge:C1.dodge||C2.dodge||0,ward:(C1.ward||0)+(C2.ward||0)+(fm.ward||0)},hm:fm.heal||1,cm:g.activeCombos().reduce(function(m,c){return m*c.mult;},1)};
- var X8=root.CF8;L.hs=X8&&X8.hs();L.fel=X8?X8.foeEl(st):'';L.mh=X8?X8.mult(L.hs&&L.hs.el,L.fel):1;L.mf=X8?X8.mult(L.fel,L.hs&&L.hs.el):1;L.cm*=L.mh;L.hits=0;L.pz=0;L.burn=0;L.burnT=0;L.blind=0;L.reb=0;L.mx=0;E.hp=Math.round(E.hp*HPX);E.atk=Math.max(1,Math.round(E.atk*ATX));L.ehp=E.hp;L.hp=L.st.hp;hpNow=L.st.hp;ehpNow=E.hp;var bd=Math.max(floorD(L.st),Math.round(L.st.atk-E.def)),est=Math.max(1,Math.ceil(E.hp/bd));var bs=!!E.boss,lo=bs?8:4,hi=bs?22:7,TT=est<lo?lo:(est>hi?hi+(est-hi)*(bs?0.3:0.15):est),ff=TT/est;if(Math.abs(ff-1)>0.02){E.hp=Math.max(1,Math.round(E.hp*ff));E.atk=Math.max(1,Math.round(E.atk*Math.min(1.15,Math.pow(1/ff,0.3))));L.ehp=E.hp;ehpNow=E.hp;est=TT;}if(X8&&X8.foeMod)X8.foeMod(st,E);L.ehp=E.hp;ehpNow=E.hp;L.mx=E.hp;L.est=est;if(st>=21&&st<=30&&L.hs&&(L.hs.id==='minotaur'||L.hs.id==='dryad'||L.hs.id==='kitsune')){E.atk=Math.max(1,Math.round(E.atk*0.7));E.hp=Math.max(1,Math.round(E.hp*0.85));L.ehp=E.hp;ehpNow=E.hp;L.mx=E.hp;}L.gap=Math.max(150,Math.min(2200,(3800-est*900)/est))*(L.hs?Math.sqrt(9/L.hs.spd):1);L.next=performance.now()+600;
+ var X8=root.CF8;L.hs=X8&&X8.hs();L.fel=X8?X8.foeEl(st):'';L.mh=X8?X8.mult(L.hs&&L.hs.el,L.fel):1;L.mf=X8?X8.mult(L.fel,L.hs&&L.hs.el):1;L.cm*=L.mh;L.hits=0;L.pz=0;L.burn=0;L.burnT=0;L.blind=0;L.reb=0;L.mx=0;E.hp=Math.round(E.hp*HPX);E.atk=Math.max(1,Math.round(E.atk*ATX));L.ehp=E.hp;L.hp=L.st.hp;hpNow=L.st.hp;ehpNow=E.hp;var bd=Math.max(floorD(L.st),Math.round(L.st.atk-E.def)),est=Math.max(1,Math.ceil(E.hp/bd));var bs=!!E.boss,lo=bs?8:4,hi=bs?22:7,TT=est<lo?lo:(est>hi?hi+(est-hi)*(bs?0.3:0.15):est),ff=TT/est;if(Math.abs(ff-1)>0.02){E.hp=Math.max(1,Math.round(E.hp*ff));E.atk=Math.max(1,Math.round(E.atk*Math.min(1.15,Math.pow(1/ff,0.3))));L.ehp=E.hp;ehpNow=E.hp;est=TT;}if(X8&&X8.foeMod)X8.foeMod(st,E);L.ehp=E.hp;ehpNow=E.hp;L.mx=E.hp;L.est=est;L.gap=Math.max(150,Math.min(2200,(3800-est*900)/est))*(L.hs?Math.sqrt(9/L.hs.spd):1);L.next=performance.now()+600;
  big.forEach(function(id){var k=sk(id);if(k&&!(cds[id]>0))cds[id]=0;if(k&&cds[id]>cdMs(k))cds[id]=cdMs(k);});
  return r;};
 var prevHold=root.battleHold;root.battleHold=function(){if(L&&!L.fin)return true;return typeof prevHold==='function'?prevHold():false;};
@@ -254,8 +257,8 @@ function turn(){var st=L.st,e=L.e;L.t++;var avail=L.rot.filter(function(k){retur
   if(pick.kind==='heal'){var h=Math.round(st.hp*pick.pow*lvOf(pick)*L.hm);L.hp=Math.min(st.hp,L.hp+h);push({who:'hero',skill:pick.name,heal:h});}
   else if(pick.kind==='buff'){L.buff+=0.25;push({who:'hero',skill:pick.name,buff:L.buff});}
   else if(pick.kind==='dot'){L.dot=Math.round(st.atk*pick.pow*lvOf(pick)*L.cm);push({who:'hero',skill:pick.name,dot:L.dot});}
-  else dmg=Math.max(floorD(st),Math.round(st.atk*pick.pow*lvOf(pick)*L.buff*L.cm-e.def));}
- else dmg=Math.max(floorD(st),Math.round(st.atk*L.buff-e.def));
+  else dmg=Math.max(floorD(st),Math.round(st.atk*pick.pow*lvOf(pick)*L.buff*L.cm*TURNM-e.def));}
+ else dmg=Math.max(floorD(st),Math.round(st.atk*L.buff*TURNM-e.def));
  if(dmg){dmg=crit(dmg);L.ehp-=dmg;push({who:'hero',skill:pick?pick.name:'Attack',dmg:dmg,crit:L.lastCrit});}pas();
  if(L.dot&&L.ehp>0){L.ehp-=L.dot;push({who:'dot',dmg:L.dot});}
  Object.keys(L.cds).forEach(function(k){L.cds[k]--;});
@@ -266,7 +269,7 @@ function cast(id,auto){if(!L||L.done||L.hp<=0)return false;var k=sk(id);if(!k||!
  if(k.kind==='heal'){var h=moveVal(k);L.hp=Math.min(st.hp,L.hp+h);e={who:'hero',skill:k.name,heal:h};}
  else if(k.kind==='buff'){L.buff+=0.25;e={who:'hero',skill:k.name,buff:L.buff};}
  else if(k.kind==='dot'){L.dot=Math.max(L.dot,moveVal(k));var d0=Math.max(floorD(st),Math.round(st.atk*0.6*L.buff-L.e.def));L.ehp-=d0;e={who:'hero',skill:k.name,dmg:d0,dot:L.dot};}
- else{var d=crit(moveVal(k));L.ehp-=d;e={who:'hero',skill:k.name,dmg:d,crit:L.lastCrit};}
+ else{var d=Math.max(1,Math.round(crit(moveVal(k))*CASTM));L.ehp-=d;e={who:'hero',skill:k.name,dmg:d,crit:L.lastCrit};}
  var mv0=mvs().filter(function(m){return m.id===id;})[0];if(mv0&&mv0.eff==='slow')L.slow=3;if(mv0&&mv0.eff==='drain'&&e.dmg){e.heal=Math.round(e.dmg*0.5);L.hp=Math.min(st.hp,L.hp+e.heal);}
  push(e,true);
  if(L.ehp<=0){for(var i=queue.length-1;i>=0;i--){var q=queue[i];if(q.who==='enemy'){if(q.dmg)L.hp+=q.dmg;queue.splice(i,1);}else if(q.who==='dot'){L.ehp+=q.dmg;queue.splice(i,1);}}}
@@ -288,10 +291,12 @@ setInterval(function(){var now=performance.now(),dt=Math.min(250,now-last)*spd()
 function ui(){var app=$('app');if(!app)return null;var el=$('cfmoves');if(!el){el=document.createElement('div');el.id='cfmoves';app.appendChild(el);}return el;}
 var sig='';
 function paint(){var el=ui();if(!el)return;var on=typeof tab!=='undefined'&&tab==='battle'&&g.s.picked&&!document.querySelector('#cfloss.on,#cfpath.on,#cfboss.on');el.style.display=on?'flex':'none';if(!on)return;
- var M=mvs(),col=(CFMOVES[cls()]||{}).color||'#ffd65a',s=g.s.hero+cls()+M.map(function(m){return m.id+m.name+(unl(m.id)?1:0);}).join()+(root.CFEs&&CFEs()?'e':'n')+AUTO;
- if(s!==sig){sig=s;el.innerHTML=M.map(function(m){var k=sk(m.id)||{},u=unl(m.id);return '<button type=button class="cfmv'+(u?'':' lock')+'" data-id="'+m.id+'" style="--c:'+col+'"><span class=rg><span class=ic>'+(u?(root.CFIcon?CFIcon(m.ico,34):''):'&#128274;')+'</span></span><b>'+(u?T(m.name):T('Lv')+' '+Math.ceil(((k.unlock||3)-1)/2))+'</b><small></small><i class=tap>'+T('TAP!')+'</i></button>';}).join('')+'<button type=button id=cfauto class="'+(AUTO?'on':'')+(g.s.cfFlash&&!g.s.cfAutoSeen?' flash':'')+'">'+T('Auto')+'<br><s>'+(AUTO?T('ON'):T('OFF'))+'</s></button>';
+ var auOK=!!(root.CF8&&CF8.autoOK&&CF8.autoOK()),kgv=auOK&&CF8.kgOn();if(!auOK&&AUTO)AUTO=false;
+ var M=mvs(),col=(CFMOVES[cls()]||{}).color||'#ffd65a',s=g.s.hero+cls()+M.map(function(m){return m.id+m.name+(unl(m.id)?1:0);}).join()+(root.CFEs&&CFEs()?'e':'n')+AUTO+auOK+kgv;
+ if(s!==sig){sig=s;el.innerHTML=M.map(function(m){var k=sk(m.id)||{},u=unl(m.id);return '<button type=button class="cfmv'+(u?'':' lock')+'" data-id="'+m.id+'" style="--c:'+col+'"><span class=rg><span class=ic>'+(u?(root.CFIcon?CFIcon(m.ico,34):''):'&#128274;')+'</span></span><b>'+(u?T(m.name):T('Lv')+' '+Math.ceil(((k.unlock||3)-1)/2))+'</b><small></small><i class=tap>'+T('TAP!')+'</i></button>';}).join('')+(auOK?('<button type=button id=cfauto class="'+(AUTO?'on':'')+(g.s.cfFlash&&!g.s.cfAutoSeen?' flash':'')+'">'+T('Auto')+'<br><s>'+(AUTO?T('ON'):T('OFF'))+'</s></button>'+'<button type=button id=cfkg class="'+(kgv?'on':'')+'">'+T('Keep going')+'<br><s>'+(kgv?T('ON'):T('OFF'))+'</s></button>'):'');
   [].forEach.call(el.querySelectorAll('.cfmv'),function(b){var h=function(ev){ev.preventDefault();ev.stopPropagation();if(!cast(b.dataset.id,false)){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');}};b.addEventListener('pointerdown',h);});
-  $('cfauto').onclick=function(ev){ev.stopPropagation();AUTO=!AUTO;try{localStorage.setItem('cf_auto',AUTO?'1':'0');g.s.cfAutoSeen=1;this.classList.remove('flash');}catch(x){}sig='';paint();};}
+  if($('cfauto'))$('cfauto').onclick=function(ev){ev.stopPropagation();AUTO=!AUTO;try{localStorage.setItem('cf_auto',AUTO?'1':'0');g.s.cfAutoSeen=1;this.classList.remove('flash');}catch(x){}sig='';paint();};
+  if($('cfkg'))$('cfkg').onclick=function(ev){ev.stopPropagation();CF8.kgSet(!CF8.kgOn());sig='';paint();};}
  var first=!(g.s.cfTapped>0)&&!AUTO;
  [].forEach.call(el.querySelectorAll('.cfmv[data-id]'),function(b,i){var id=b.dataset.id,k=sk(id);if(!k||!unl(id))return;var p=1-((cds[id]||0)/cdMs(k));b.style.setProperty('--p',Math.max(0,Math.min(1,p)).toFixed(3));var rdy=p>=1&&!!L&&!L.done;b.classList.toggle('rdy',rdy);b.classList.toggle('hint',first&&rdy&&i===0);var v=L?moveVal(k):0;b.querySelector('small').textContent=v?(k.kind==='heal'?'+'+v:String(v)):'';});}
 setInterval(function(){try{paint();}catch(e){}},100);
@@ -636,7 +641,7 @@ var ES8={};function T(s){var a=arguments,o=(es()&&ES8[s])||s;return o.replace(/\
 function lockText(id){var u=UNL[id];if(!u)return '';if(u.story)return T('Story mission: beat stage {0}',u.story);if(u.boss)return T('Beat the Chapter {0} boss',u.st/10);if(id==='dryad')return T('Rescue her at stage 5');return T('Clear stage {0}',u.st);}
 function cf8(){var s=g.s;s.cf8=s.cf8||{};return s.cf8;}
 function grantDue(){var s=g.s;if(!s.picked)return;var best=(s.stage||1)-1;Object.keys(UNL).forEach(function(id){var u=UNL[id];if(u.st&&best>=u.st&&!(s.roster||{})[id])g.earnHero(id);if(u.story&&best>=u.story+3&&!(s.roster||{})[id])g.earnHero(id);});}
-function onWin(r){var st=r.enemy&&r.enemy.stage;if(!st)return;var got=null;Object.keys(UNL).forEach(function(id){var u=UNL[id];if(u.st===st&&!(g.s.roster||{})[id]&&g.earnHero(id))got=id;});if(got)r.newHero=got;}
+function onWin(r){var st=r.enemy&&r.enemy.stage;if(!st)return;if(st===20){var s20=root.CF8.cf8();if(s20&&!s20.au){s20.au=1;s20.kg=1;s20.aut=0;try{save();}catch(e){}}}var got=null;Object.keys(UNL).forEach(function(id){var u=UNL[id];if(u.st===st&&!(g.s.roster||{})[id]&&g.earnHero(id))got=id;});if(got)r.newHero=got;}
 function hs(){return HS[g.s&&g.s.hero]||null;}
 var foeMods=[];
 function foeMod(st,E){foeMods.forEach(function(f){try{f(st,E);}catch(e){}});}
@@ -709,32 +714,40 @@ function place(){var el=$('cfspot');if(!el||!cur)return;var t=tgt(),a=app();if(!
  var A=a.getBoundingClientRect(),z=a.offsetWidth?A.width/a.offsetWidth:1,B=t.getBoundingClientRect(),pad=8,x=(B.left-A.left)/z-pad,y=(B.top-A.top)/z-pad,w=B.width/z+pad*2,h=B.height/z+pad*2,H=a.offsetHeight;
  var ho=el.querySelector('.hole');ho.style.left=x+'px';ho.style.top=y+'px';ho.style.width=w+'px';ho.style.height=h+'px';
  var hd=el.querySelector('.hand');hd.style.left=(x+w*0.55)+'px';hd.style.top=(y+h*0.55)+'px';
- var bb=el.querySelector('.bub'),above=y>H*0.45;bb.style.top=above?Math.max(8,y-64)+'px':(y+h+52)+'px';if(cur&&cur.ga==='T5'){bb.style.top='64px';bb.style.left='50%';}}
+ var bb=el.querySelector('.bub'),above=y>H*0.45;bb.style.top=above?Math.max(8,y-64)+'px':(y+h+52)+'px';if(cur&&cur.ga==='T5'){bb.style.top='64px';bb.style.left='50%';}if(cur&&cur.ga==='AUTO'){bb.style.top='64px';bb.style.left='7%';bb.style.transform='none';bb.style.width='86%';bb.style.maxWidth='none';bb.style.whiteSpace='normal';bb.style.boxSizing='border-box';bb.style.fontSize='15px';}}
 function inT(e){var t=tgt();return t&&e.target&&(t===e.target||t.contains(e.target));}
 ['pointerdown','click','touchstart','mousedown'].forEach(function(ev){document.addEventListener(ev,function(e){if(!cur)return;anyClick=anyClick||ev==='click';if(e.target&&e.target.closest&&e.target.closest('#cf8bar'))return;if(cur.free)return;if(inT(e)){if(ev==='click'||ev==='pointerdown')clicked=true;return;}e.stopPropagation();e.preventDefault();},true);});
 function bar(on){var a=app(),b=$('cf8bar');if(!b){b=document.createElement('div');b.id='cf8bar';b.innerHTML='<button type=button id=cf8skip>'+T('Skip tutorial')+'</button>';a.appendChild(b);$('cf8skip').onclick=function(e){e.stopPropagation();skipTut();};}b.style.display=on&&c().step>0&&c().step<99?'block':'none';}
+function autoOK(){var s=c();if(s.au)return true;if(s.au==null&&g.s.picked&&(g.s.stage||1)>20){s.au=1;s.aut=1;s.kg=1;sv();return true;}return false;}
+function kgOn(){var s=c();return autoOK()&&s.kg!==0;}
+function kgSet(v){var s=c();s.kg=v?1:0;sv();}
+X.autoOK=autoOK;X.kgOn=kgOn;X.kgSet=kgSet;
 function skipTut(){var s=c();s.step=99;s.wall=2;s.trk=1;s.ms8=1;s.tabs=s.tabs||0;unspot();bar(false);ga('tutorial:skip');sv();}
 function toast(s,ms){var a=app(),t=document.createElement('div');t.className='toast8';t.textContent=s;a.appendChild(t);setTimeout(function(){t.classList.add('out');},ms||2600);setTimeout(function(){t.remove();},(ms||2600)+500);}
 function q(sel){return document.querySelector(sel);}
 function qtext(re){return [].filter.call(document.querySelectorAll('#app button,#app .nav *, #app div'),function(e){return e.offsetWidth&&e.children.length<4&&re.test(e.textContent.trim());})[0];}
 function inBattle(){return typeof tab!=='undefined'&&tab==='battle'&&g.s.picked;}
 var sub=0,snap=0;
+function autoTip(){var s=c();if(cur){if(cur.ga==='AUTO'){if(cur.done())unspot();else place();}return;}if(!g.s.picked||!autoOK()||s.aut!==0)return;if(!inBattle()||(function(){var m=$('modal');return m&&m.offsetWidth>0&&m.innerHTML.length>20;})()||q('#cfpath.on,#cfboss.on,#cfloss.on,#cfcont8.on')||q('#cfreveal[style*=flex]'))return;var b=$('cfauto');if(!b||!b.offsetWidth)return;s.aut=1;sv();var t0=Date.now();spot({ga:'AUTO',light:1,free:1,line:T('Auto Fight is free! It casts your moves for you. Tapping is faster.'),sel:function(){return $('cfauto');},done:function(){return clicked||anyClick||Date.now()-t0>9000;},next:function(){}});}
 function step(){var s=c(),st=g.s.stage||1;var ap=app();if(ap&&(ap.scrollLeft||ap.scrollTop)&&inBattle()){ap.scrollLeft=0;ap.scrollTop=0;}if(!g.s.picked||!s.step||s.step>=99){bar(false);return;}
  if(cur){if(cur.done()){var nx=cur.next;unspot();if(nx)nx();}else place();return;}
  bar(true);if(q('#cfpath.on,#cfclear.on,#cfboss.on'))return;
  if(s.step===1&&inBattle()&&root.CFLive&&CFLive.state()){spot({ga:'T1',line:T('Tap to strike!'),sel:function(){return q('#cfmoves .cfmv');},done:function(){return (g.s.cfTapped||0)>0;},next:function(){s.step=2;sv();}});}
  else if(s.step===2&&st>=2&&inBattle()){snap=skillSum();var need=1500;if((g.s.gold||0)<need)g.s.gold=need;try{ui();}catch(e){}spot({ga:'T2',pause:1,line:T('Tap to power up!'),sel:function(){return $('ribbon');},done:function(){return skillSum()>snap;},next:function(){s.step=3;sv();}});}
  else if(s.step===3&&st>=3&&inBattle()){s.ms8=1;msBtn();spot({ga:'T3',pause:1,line:T('Your first reward!'),sel:function(){return $('cfms8b');},done:function(){return !!(q('#cfms8.on'));},next:function(){spot({pause:1,line:T('Claim it!'),sel:function(){return q('#cfms8 .claim');},done:function(){return (s.ms.story||0)>=1;},next:function(){s.step=4;sv();setTimeout(function(){var m=$('cfms8');if(m)m.classList.remove('on');},900);}});}});}
- else if(s.step===4&&st>=4&&inBattle()&&!q('#cfms8.on')){spot({ga:'T4',pause:1,line:T('Auto casts for you. Free!'),sel:function(){return $('cfauto');},done:function(){return clicked;},next:function(){spot({pause:1,line:T('Go faster: 2x!'),sel:function(){return $('cfspd');},done:function(){return clicked;},next:function(){s.step=5;sv();}});}});}
+ else if(s.step===4&&st>=4&&inBattle()&&!q('#cfms8.on')){spot({ga:'T4',pause:1,line:T('Go faster: 2x!'),sel:function(){return $('cfspd');},done:function(){return clicked;},next:function(){s.step=5;sv();}});}
  else if(s.step===5){if(s.wall===1&&q('#cfloss.on')&&!s.wup){var lb=$('cfloss');clearTimeout(lb._h);spot({ga:'T5',light:true,line:T('Too strong! Upgrade Horn Charge.'),sel:function(){return $('cflup');},done:function(){return clicked||skillSum()>s.wsk;},next:function(){s.wup=1;spot({line:T('Try again!'),sel:function(){return $('cflgo');},done:function(){return clicked||!q('#cfloss.on');},next:function(){}});}});}
   else if(s.wall===2){s.step=6;sv();}}
  else if(s.step===6&&st>=6&&inBattle()&&!q('#cfreveal[style*=flex]')){spot({ga:'T6',pause:1,line:T('Meet your heroes.'),sel:function(){return $('cfhb');},done:function(){return clicked||!!(q('#cfheroes')&&$('cfheroes').style.display==='block');},next:function(){setTimeout(function(){spot({free:1,light:1,line:T('Strong element: +20% damage!'),sel:function(){return q('#cfheroes .h8r');},done:function(){return anyClick||!(q('#cfheroes')&&$('cfheroes').style.display==='block');},next:function(){var hh=$('cfheroes');if(hh)hh.style.display='none';root.cfPause=false;s.step=7;sv();}});},350);}});}
  else if(s.step===7&&st>=8&&inBattle()){var gs=g.ensure(),has=Object.keys(gs.gear||{}).some(function(k){return gs.gear[k];});if(!has){s.step=8;return;}snap=gearSum();spot({ga:'T7',pause:1,line:T('Open the Hero tab.'),sel:function(){return qtext(/^Hero$|^Héroe$/);},done:function(){return clicked||(typeof tab!=='undefined'&&tab==='hero');},next:function(){if(tab!=='hero'){tab='hero';try{ui();}catch(e){}}var id0=null;try{var up=q('.cfgear .up');id0=up&&up.dataset.id;if(id0)g.s.gold=Math.max(g.s.gold||0,g.gearCost(id0)+50);ui();}catch(e){}setTimeout(function(){spot({line:T('Upgrade your gear.'),sel:function(){return q('.cfgear .up');},done:function(){return gearSum()>snap;},next:function(){s.step=8;sv();setTimeout(function(){tab='battle';try{ui();}catch(e){}},700);}});},300);}});}
  else if(s.step===8&&st>=9&&inBattle()){s.trk=1;trk();spot({ga:'T8',pause:1,line:T('Clear stages to lift the fog.'),sel:function(){return $('cftrk');},done:function(){return !!q('#cfmap8.on');},next:function(){(function(){var nc=Object.keys(chests()).length;spot({line:T('Claim the chest!'),sel:function(){return q('#cfmap8 .fc8.rdy');},done:function(){return Object.keys(chests()).length>nc||!q('#cfmap8 .fc8.rdy');},next:function(){s.step=9;sv();setTimeout(function(){var m=$('cfmap8');if(m)m.classList.remove('on');},900);}});})();}});}
  else if(s.step===9){if(st===10&&!s.t9){s.t9=1;ga('tutorial:step_T9');toast(T('Beat the boss to free Yeti!'),3200);}if(st>=11){s.tabs=1;s.step=99;sv();ga('tutorial:complete');setTimeout(function(){toast(T('Daily missions unlocked!'),3200);var b=$('cfms8b');if(b)b.classList.add('pulse');},2500);}}}
-setInterval(function(){try{step();}catch(e){}},250);
+setInterval(function(){try{step();}catch(e){}try{autoTip();}catch(e){}},250);
 
 /* ---------- §3 stage 1 safety and the stage 5 wall ---------- */
+/* 2.8.3: one smooth foe curve for stages 15-30, the same for every hero. Raw per-stage jumps are replaced by a geometric fit; SA/SH set the overall level. */
+var CVA=Math.pow(1189/91,1/14),CVH=Math.pow(9726/683,1/14),SA=1,SH=1,SB=0.68,C3A=1.1,C3H=1.2;
+X.foeMods.push(function(st,E){if(st<15||st>30)return;var raw=g.enemy(st),ra=1,rh=1;if(raw&&raw.boss){ra=SB;rh=SB;}if(raw&&raw.atk&&!raw.boss){ra=91*Math.pow(CVA,st-15)/raw.atk;rh=683*Math.pow(CVH,st-15)/raw.hp;}var k3=st>20?Math.min(1,(st-20)/3):0;ra*=1+(C3A-1)*k3;rh*=1+(C3H-1)*k3;E.atk=Math.max(1,Math.round(E.atk*ra*SA));E.hp=Math.max(1,Math.round(E.hp*rh*SH));});
 X.foeMods.push(function(st,E){var s=c();if(st===1&&s.step&&s.step<3){E.atk=1;}
  if(st===5&&s.step&&s.step<99&&s.wall!==2){if(!s.wall){var hs=g.stats();E.atk=Math.round(hs.hp*0.9+hs.def*2);E.hp=Math.round(E.hp*6);}else{E.hp=Math.max(1,Math.round(E.hp*0.8));E.atk=Math.max(1,Math.round(E.atk*0.8));}}});
 var oF=P.fight;P.fight=function(){var st=this.s.stage,r=oF.apply(this,arguments);try{var s=c();if(st===5&&r&&s.step&&s.step<99&&s.wall!==2){if(!r.win&&!s.wall){s.wall=1;s.wsk=skillSum();var up=this.nextGoals().filter(function(x){return x.k==='upgrade';})[0];if(up&&this.s.gold<up.need){var d=up.need-this.s.gold;this.s.gold=up.need;setTimeout(function(){toast(T('Camp gold +{0}',d));},1600);}}else if(r.win){s.wall=2;}}
