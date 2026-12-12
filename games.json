@@ -1,0 +1,185 @@
+{
+  "site": "https://sunnysidestudios.github.io/arcade/",
+  "studio": "Sunny Side Studios",
+  "filters": [
+    {
+      "id": "all",
+      "label": "All",
+      "es": "Todos"
+    },
+    {
+      "id": "families",
+      "label": "Families",
+      "es": "Familias"
+    },
+    {
+      "id": "puzzle",
+      "label": "Puzzle",
+      "es": "Rompecabezas"
+    },
+    {
+      "id": "adults",
+      "label": "Adults",
+      "es": "Adultos"
+    },
+    {
+      "id": "teens",
+      "label": "Teens",
+      "es": "Adolescentes"
+    }
+  ],
+  "games": [
+    {
+      "slug": "sprinkler-sunday",
+      "title": "Sprinkler Sunday",
+      "itch": "https://sunny-side-studios.itch.io/sprinkler-sunday",
+      "itchId": 5582238,
+      "cover": "img/sprinkler-sunday.png",
+      "pitch": "Place the flamingo, turn on the sprinklers, get the pie in the cooler.",
+      "pitchEs": "Coloca el flamenco, enciende los aspersores y lleva el pastel a la nevera.",
+      "categories": [
+        "families",
+        "puzzle"
+      ],
+      "genre": "Puzzle",
+      "width": 960,
+      "height": 540,
+      "uploadId": 21324221
+    },
+    {
+      "slug": "gator-golf",
+      "title": "Gator Golf",
+      "itch": "https://sunny-side-studios.itch.io/gator-golf",
+      "itchId": 5224909,
+      "cover": "img/gator-golf.png",
+      "pitch": "Swampy mini-golf: drag back to putt, dodge the gators, skip the sand, and chase three stars on 20 holes.",
+      "pitchEs": "Minigolf en el pantano: arrastra hacia atrás para golpear, esquiva los caimanes, evita la arena y busca tres estrellas en 20 hoyos.",
+      "categories": [
+        "families"
+      ],
+      "genre": "Sports",
+      "width": 540,
+      "height": 860,
+      "uploadId": 21324200
+    },
+    {
+      "slug": "sunny-sort",
+      "title": "Sunny Sort",
+      "itch": "https://sunny-side-studios.itch.io/sunny-sort",
+      "itchId": 5224881,
+      "cover": "img/sunny-sort.png",
+      "pitch": "Pour colored petals between flower pots until every pot holds one color, and grow a sunny garden as you go.",
+      "pitchEs": "Pasa pétalos de colores entre macetas hasta que cada maceta tenga un solo color, y haz crecer un jardín soleado.",
+      "categories": [
+        "families",
+        "puzzle"
+      ],
+      "genre": "Puzzle",
+      "width": 960,
+      "height": 600,
+      "uploadId": 21324205
+    },
+    {
+      "slug": "airboat-dash",
+      "title": "Airboat Dash",
+      "itch": "https://sunny-side-studios.itch.io/airboat-dash",
+      "itchId": 5224920,
+      "cover": "img/airboat-dash.png",
+      "pitch": "Race an airboat down a gator-filled river: dodge logs, grab mangos, and hit ramps to blast through.",
+      "pitchEs": "Corre en un hidrodeslizador por un río lleno de caimanes: esquiva troncos, recoge mangos y usa rampas para volar.",
+      "categories": [
+        "families",
+        "teens"
+      ],
+      "genre": "Racing",
+      "width": 400,
+      "height": 710,
+      "uploadId": 21324227
+    },
+    {
+      "slug": "crest-fusion",
+      "title": "Crest Fusion",
+      "itch": "https://sunny-side-studios.itch.io/crest-fusion-playtest",
+      "itchId": 5231427,
+      "cover": "img/crest-fusion.png",
+      "pitch": "A cozy, family-friendly offline idle RPG. Fuse mythic heroes and idle forever. Early playtest.",
+      "pitchEs": "Un RPG idle acogedor y para toda la familia, sin conexión. Fusiona héroes míticos y deja que avance solo. Versión de prueba.",
+      "categories": [
+        "teens",
+        "families"
+      ],
+      "genre": "Role-playing",
+      "width": 390,
+      "height": 844,
+      "uploadId": 21324197
+    },
+    {
+      "slug": "backyard-bloom",
+      "title": "Backyard Bloom",
+      "itch": "https://sunny-side-studios.itch.io/backyard-bloom",
+      "itchId": 5582642,
+      "cover": "img/backyard-bloom.png",
+      "pitch": "A cozy Florida backyard that keeps growing while you are away.",
+      "pitchEs": "Un acogedor patio de Florida que sigue creciendo mientras no estás.",
+      "categories": [
+        "families",
+        "adults"
+      ],
+      "genre": "Simulation",
+      "width": 1280,
+      "height": 800,
+      "uploadId": 21324218
+    },
+    {
+      "slug": "mangrove-sweeper",
+      "title": "Mangrove Sweeper",
+      "itch": "https://sunny-side-studios.itch.io/mangrove-sweeper",
+      "itchId": 5582656,
+      "cover": "img/mangrove-sweeper.png",
+      "pitch": "A daily logic puzzle in a Florida mangrove estuary, from Sunny Side Studios (a brand of MOA RAMOS INC).",
+      "pitchEs": "Un rompecabezas de lógica diario en un estuario de manglares de Florida, de Sunny Side Studios (una marca de MOA RAMOS INC).",
+      "categories": [
+        "puzzle",
+        "adults"
+      ],
+      "genre": "Puzzle",
+      "width": 1280,
+      "height": 800,
+      "uploadId": 21324213
+    }
+  ],
+  "comingSoon": [
+    {
+      "slug": "tidepool-mahjong",
+      "title": "Tidepool Mahjong",
+      "pitch": "A relaxing beach-themed mahjong solitaire with a fresh board every day.",
+      "pitchEs": "Un relajante mahjong solitario con temática de playa y un tablero nuevo cada día.",
+      "categories": [
+        "adults",
+        "puzzle"
+      ],
+      "art": "tidepool"
+    },
+    {
+      "slug": "word-reef",
+      "title": "Word Reef",
+      "pitch": "A daily word puzzle: find the hidden words among the coral.",
+      "pitchEs": "Un rompecabezas de palabras diario: encuentra las palabras escondidas entre el coral.",
+      "categories": [
+        "adults",
+        "puzzle"
+      ],
+      "art": "word"
+    },
+    {
+      "slug": "lighthouse-defense",
+      "title": "Lighthouse Defense",
+      "pitch": "Tower defense on the coast: place towers and keep the lighthouse shining.",
+      "pitchEs": "Defensa de torres en la costa: coloca torres y mantén el faro brillando.",
+      "categories": [
+        "teens"
+      ],
+      "art": "lighthouse"
+    }
+  ]
+}
