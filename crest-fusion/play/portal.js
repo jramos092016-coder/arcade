@@ -39,7 +39,7 @@ P.init().then(function(ok){if(ok)P.readMute();});
 if(typeof ui==='function'){var _pui=ui;window.ui=function(){_pui.apply(this,arguments);if(typeof tab!=='undefined'&&tab==='battle')P.gameplayStart();else P.gameplayStop();};}
 /* CrazyGames first visit: skip the language menu and follow the browser language. */
 if(P.present()&&window.g&&g.needsLangPick&&g.needsLangPick()&&!location.search.match(/[?&](view|lvl|pick)=/)){
-  var lang=(navigator.language||'en').toLowerCase().indexOf('es')===0?'es':'en';
+  var lang='en';
   if(window.chooseLang)chooseLang(lang);
 }
 })();

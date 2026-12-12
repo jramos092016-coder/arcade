@@ -32,7 +32,7 @@ P.townCost=function(k){return Game.upCost(Game.TOWN[k].base,X(this).town[k],'gea
 var oRate=P.offlineRate;P.offlineRate=function(){var r=oRate.call(this),t=X(this).town;return{gold:Math.round(r.gold*(1+0.03*t.bakery)),xp:Math.round(r.xp*(1+0.03*t.hall))}};
 P.townTreats=function(day){var f=X(this);if(f.treatDay===day)return 0;f.treatDay=day;var n=f.town.pethouse;this.sx().treats=(this.sx().treats||0)+n;return n};
 // 7. Combo book: undiscovered combos show as silhouettes; first discovery pays 20 gems once.
-Game.COMBO_GEMS=20;var oFi=P.fight;P.fight=function(){var r=oFi.call(this),f=X(this),self=this;r.discovered=[];(r.combos||[]).forEach(function(n){if(f.combos.indexOf(n)<0){f.combos.push(n);self.s.gems+=Game.COMBO_GEMS;r.discovered.push(n)}});return r};
+Game.COMBO_GEMS=0;var oFi=P.fight;P.fight=function(){var r=oFi.call(this),f=X(this),self=this;r.discovered=[];(r.combos||[]).forEach(function(n){if(f.combos.indexOf(n)<0){f.combos.push(n);self.s.gems+=Game.COMBO_GEMS;r.discovered.push(n)}});return r};
 P.comboBook=function(){var f=X(this);return Game.COMBOS.map(function(c){var k=f.combos.indexOf(c.name)>=0;return k?{name:c.name,a:c.a,b:c.b,mult:c.mult,found:true}:{name:'???',found:false,hint:'Mix a '+c.a+' skill with another tag'}})};
 
 // ===== Round 2 launch specs (IDEAS_ROUND2.md) =====
