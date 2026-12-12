@@ -1,0 +1,68 @@
+html, body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+#ssLoad {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#8fd4fb, #fff6df 58%, #b7dd8a);
+  font-family: Fredoka, "Trebuchet MS", Verdana, sans-serif;
+  color: #6a4632;
+  transition: opacity 0.35s ease;
+}
+#ssLoad .sun {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6c8, #ffd35a 55%, #f0a429);
+  box-shadow: 0 0 0 10px rgba(255, 211, 90, 0.35), 0 10px 24px rgba(200, 120, 40, 0.2);
+  animation: ssp 1.4s ease-in-out infinite;
+}
+#ssLoad .t {
+  margin-top: 18px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #e06a32;
+}
+#ssLoad .s {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a624c;
+}
+#ssLoad .bar {
+  width: min(220px, 64vw);
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  margin-top: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(90, 50, 20, 0.12);
+}
+#ssLoad .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(#ffb15a, #e36b4a);
+  transition: width 0.25s ease;
+}
+@keyframes ssp {
+  50% { transform: scale(1.06); }
+}
+html.reduce #ssLoad,
+html.reduce #ssLoad * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ssLoad .sun { animation: none; }
+}

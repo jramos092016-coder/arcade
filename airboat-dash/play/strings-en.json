@@ -1,0 +1,16 @@
+{
+  "tutorial.steer": "Tap this side",
+  "tutorial.mango": "Tap to grab it",
+  "tutorial.dodge": "Tap away from it",
+  "tutorial.skip": "Skip",
+  "tutorial.how": "How to play",
+  "tutorial.steerCard": "Tap a side to steer",
+  "tutorial.mangoCard": "Grab the mangos",
+  "tutorial.dodgeCard": "Dodge logs and gators",
+  "tutorial.rampCard": "Ramps give a boost",
+  "hint.ramp": "Ramps give a boost",
+  "hint.gator": "Steer off the gator",
+  "hint.night": "Night obstacles stop you",
+  "pause.title": "Paused",
+  "pause.resume": "Resume"
+}

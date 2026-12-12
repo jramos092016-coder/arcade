@@ -1,0 +1,17 @@
+{
+  "tut.drag": "Drag back from the ball",
+  "tut.release": "Let go to putt",
+  "tut.skip": "Skip",
+  "help.label": "How to play",
+  "pause.label": "Pause",
+  "pause.title": "Paused",
+  "pause.resume": "Resume",
+  "howto.drag": "Drag back, then let go",
+  "howto.sand": "Sand slows the ball",
+  "howto.gator": "Gators send it back",
+  "hint.wall": "Walls bounce the ball",
+  "hint.sand": "Sand slows the ball",
+  "hint.gator": "Gators send it back",
+  "hint.patrol": "This gator moves",
+  "hint.mulligan": "One replay of that shot"
+}

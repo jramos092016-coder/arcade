@@ -1,0 +1,23 @@
+{
+  "tutorial.gauge": "Tap the tide gauge.",
+  "tutorial.sound": "Sound this dark pocket.",
+  "tutorial.buoy": "Tap the striped buoy.",
+  "tutorial.sand": "Paddle to this sand.",
+  "tutorial.bed": "Paddle onto the oyster.",
+  "tutorial.channel": "Paddle toward the dock.",
+  "tutorial.dock": "Finish on the lantern.",
+  "tutorial.skip": "Skip",
+  "tutorial.how": "How to play",
+  "tutorial.pause": "Pause",
+  "tutorial.resume": "Keep paddling",
+  "tutorial.ok": "OK",
+  "tutorial.free": "Sound, then paddle to the dock.",
+  "hint.fish": "This fish counts nearby oysters.",
+  "hint.roots": "Roots hide what is behind them.",
+  "hint.flag": "Hold a pocket to mark it.",
+  "hint.zero": "Zero means that water is clear.",
+  "hint.rewind": "Tap the wake to rewind.",
+  "howto.sound": "Tap dark water to sound it.",
+  "howto.gauge": "A gauge counts sleeping gators.",
+  "howto.wake": "Paddle oysters, then the dock."
+}

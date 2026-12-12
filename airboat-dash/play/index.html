@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14362c">
+<meta name="description" content="Airboat Dash — a family-friendly swamp dodger by Sunny Side Studios.">
+<title>Airboat Dash — Sunny Side Studios</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143a36'/%3E%3Cpath d='M16 6l7 15H9z' fill='%23fff6e8'/%3E%3Ccircle cx='16' cy='24' r='4.2' fill='%23ef5b4c'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="loader.css">
+<script src="portal.js"></script>
+</head>
+<body>
+<div id="ssLoad" role="status" aria-live="polite">
+  <div class="sun"></div>
+  <div class="t">Airboat Dash</div>
+  <div class="bar"><i></i></div>
+</div>
+<canvas id="c" width="360" height="640" aria-label="Airboat Dash"></canvas>
+<button id="shopOpen" type="button" data-store hidden>Shop</button>
+<div id="shopPanel" hidden>
+  <div class="shopCard">
+    <h2>Shop</h2>
+    <div id="shopRows"></div>
+    <button id="shopRestore" type="button" data-store-backend="storekit">Restore purchases</button>
+    <form id="shopCode" data-store-backend="code">
+      <label>Have a code? <input id="shopCodeInput" autocomplete="off"></label>
+      <button type="submit">Redeem</button>
+    </form>
+    <p id="shopNote"></p>
+    <p class="fine" data-store-backend="storekit">Purchases are handled by Apple. Refunds via reportaproblem.apple.com.</p>
+    <button id="shopClose" type="button">Close</button>
+  </div>
+</div>
+<script src="store/sunny-store.js"></script>
+<script src="store/catalog.js"></script>
+<script src="analytics-config.js"></script>
+<script src="sunny-analytics.js"></script>
+<script src="progression.js"></script>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+<script src="hooks_airboatdash.js"></script>
+<script src="loader.js"></script>
+</body>
+</html>

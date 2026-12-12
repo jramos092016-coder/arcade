@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8fd4fb">
+<title>Sunny Sort</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script>
+(function () {
+  try {
+    var s = JSON.parse(localStorage.ssort || "{}");
+    var has = Object.prototype.hasOwnProperty.call(s, "reduce");
+    var reduce = has ? !!s.reduce : matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) document.documentElement.classList.add("reduce");
+  } catch (e) {
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("reduce"); } catch (err) {}
+  }
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="loader.css">
+<script src="portal.js"></script>
+<script>if (window.Portal && Portal.noShop) document.documentElement.classList.add("noshop");</script>
+</head>
+<body class="view-title">
+<div id="ssLoad" role="status" aria-live="polite">
+  <div class="sun"></div>
+  <div class="t">Sunny Sort</div>
+  <div class="s">Sunny Side Studios</div>
+  <div class="bar"><i></i></div>
+</div>
+
+<canvas id="c" aria-label="Sunny Sort board"></canvas>
+
+<div id="tog">
+  <button id="bSound" class="icon is-on" type="button" aria-pressed="true">
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M15 9.2a4.2 4.2 0 0 1 0 5.6M17.4 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L11 6.2v11.6l-3.8-3.3H4z" fill="currentColor"/><path d="M16 10l4 4M20 10l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+  <button id="bMotion" class="icon is-on" type="button" aria-pressed="false">
+    <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8c2 0 2 2 4 2s2-2 4-2 2 2 4 2 2-2 4-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="2" fill="currentColor"/><path d="M12 17v3M9.2 14.2l-1.6 1.6M14.8 14.2l1.6 1.6M9.2 17.6l-1.2 1.6M14.8 17.6l1.2 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="2.2" fill="currentColor"/><path d="M12 15.2V19M8.8 12.2 7 10.6M15.2 12.2 17 10.6M8.6 16.2 6.8 18M15.4 16.2 17.2 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+  <button id="bLang" class="lang" type="button">ES</button>
+  <button id="bHow" class="lang" type="button" aria-label="How to play">?</button>
+  <button id="bPause" class="icon plain" type="button" aria-label="Pause">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+  <button id="bSettings" class="icon" type="button" aria-label="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<header id="hud" hidden>
+  <div class="chip">
+    <span id="hudLevel"></span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span id="hudMoves"></span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span id="hudGarden"></span>
+  </div>
+  <p id="hudTip" hidden></p>
+</header>
+
+<div id="tutor" hidden>
+  <p id="tutorLine"></p>
+  <button id="tutorSkip" type="button">Skip</button>
+</div>
+<p id="coach" hidden></p>
+<div id="finger" hidden aria-hidden="true">
+  <svg viewBox="0 0 64 84" aria-hidden="true">
+    <path d="M30 8c-6 0-10 5-10 12v22h-4c-6 0-10 5-8 11l6 18c2 6 8 10 14 10h10c8 0 14-6 14-14V36c0-6-4-10-10-10h-2V20c0-7-4-12-10-12z" fill="#ffe1c4" stroke="#c47a4a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 34V20a6 6 0 0 1 12 0v14" fill="none" stroke="#e0a57a" stroke-width="2"/>
+  </svg>
+</div>
+
+<header id="gardenHud" hidden>
+  <div class="chip">
+    <span id="gTitle"></span>
+    <span class="dot" aria-hidden="true">·</span>
+    <span id="gCount"></span>
+  </div>
+  <p id="gDone" hidden></p>
+</header>
+
+<div id="title">
+  <div class="panel">
+    <svg class="logo" viewBox="0 0 120 96" aria-hidden="true">
+      <circle cx="48" cy="46" r="30" fill="#ffe9a8"/>
+      <g stroke="#f0b429" stroke-width="3" stroke-linecap="round">
+        <path d="M48 8v8M48 76v8M14 46h8M74 46h8M22 20l6 6M68 66l6 6M22 72l6-6M68 26l6-6"/>
+      </g>
+      <circle cx="48" cy="46" r="18" fill="#ffd35a"/>
+      <circle cx="42" cy="42" r="2" fill="#e0942a"/>
+      <circle cx="54" cy="42" r="2" fill="#e0942a"/>
+      <path d="M41 50c2.2 3 5 4.2 7 4.2S53.8 53 56 50" fill="none" stroke="#e0942a" stroke-width="2" stroke-linecap="round"/>
+      <g transform="translate(78 52)">
+        <path d="M8 28c-2-8 2-16 8-20" fill="none" stroke="#3d8c3a" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="18" cy="14" rx="7" ry="3.2" fill="#67b85a" transform="rotate(-40 18 14)"/>
+        <circle cx="6" cy="6" r="4.2" fill="#ff7fbf"/>
+        <circle cx="12" cy="3" r="4.2" fill="#ff9acb"/>
+        <circle cx="3" cy="12" r="4.2" fill="#ff9acb"/>
+        <circle cx="11" cy="12" r="4.2" fill="#ff7fbf"/>
+        <circle cx="8" cy="8" r="3" fill="#ffe082"/>
+      </g>
+    </svg>
+    <h1>Sunny Sort</h1>
+    <p id="tagline" class="tag"></p>
+    <p id="welcome" class="how" hidden></p>
+    <p id="badge" data-store-owned="sunnyside.sunnysort.supporter" hidden>Golden trowel</p>
+    <button id="bPlay" type="button"><span id="lPlay"></span></button>
+    <button id="bDaily" class="alt" type="button"><span id="lDaily"></span></button>
+    <p id="streak"></p>
+    <button id="bMap" class="alt" type="button"><span id="lMap"></span></button>
+    <button id="bTitleGarden" class="alt" type="button"><span id="lTitleGarden"></span></button>
+    <div id="themes" data-store-owned="sunnyside.sunnysort.pots" hidden></div>
+    <button id="bShopOpen" class="alt" type="button" data-store hidden><span id="lShop"></span></button>
+    <p id="howTo" class="how"></p>
+    <p class="legal">Sunny Side Studios · a brand of MOA RAMOS INC</p>
+  </div>
+</div>
+
+<div id="winCard" class="card" hidden>
+  <div class="celebrate">
+    <canvas id="winArt" width="300" height="140" aria-hidden="true"></canvas>
+    <div id="winStars" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9.2 16.6,14 18.5,21 12,17.2 5.5,21 7.4,14 2,9.2 9,9"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9.2 16.6,14 18.5,21 12,17.2 5.5,21 7.4,14 2,9.2 9,9"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9.2 16.6,14 18.5,21 12,17.2 5.5,21 7.4,14 2,9.2 9,9"/></svg>
+    </div>
+    <h2 id="winT"></h2>
+    <p id="winSub"></p>
+    <p id="winMoves"></p>
+    <p id="winNew"></p>
+    <p id="winGarden" class="muted"></p>
+    <p id="winLock" class="muted" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="winLockT"></span></p>
+    <button id="bNext" type="button"><span id="lNext"></span></button>
+  </div>
+</div>
+
+<div id="bar">
+  <button id="bUndo" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H5.5A6.5 6.5 0 1 1 8 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 4.5 4.5 8 8 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lUndo"></span></button>
+  <button id="bReset" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-4.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lReset"></span></button>
+  <button id="bHint" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a5.5 5.5 0 0 0-2.2 10.6c.4.3.7.8.7 1.3V17h3v-1.6c0-.5.3-1 .7-1.3A5.5 5.5 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 19.5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="lHint"></span></button>
+  <button id="bGarden" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="6.2" r="2.1" fill="currentColor"/><circle cx="12" cy="17.8" r="2.1" fill="currentColor"/><circle cx="6.2" cy="12" r="2.1" fill="currentColor"/><circle cx="17.8" cy="12" r="2.1" fill="currentColor"/></svg><span id="lGarden"></span></button>
+  <button id="bBack" class="alt" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8 12l6.5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="lBack"></span></button>
+  <button id="bShop" class="alt" type="button">Shop</button>
+</div>
+
+<div id="map" class="card" hidden><div class="sheet"><button id="mapX" class="alt" type="button"></button><h3 id="mapT"></h3><div id="mapList"></div></div></div>
+<div id="gateCard" class="card" hidden><div><h3 id="gateT"></h3><p id="gateP"></p><button id="gateOk" type="button"></button></div></div>
+<div id="settings" class="card" hidden><div><p id="privacy"></p><button id="bOpt" type="button"></button><button id="setX" class="alt" type="button"></button></div></div>
+<div id="pause" class="card" hidden>
+  <div>
+    <h3 id="pauseT"></h3>
+    <div class="howrow"><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how1"></p></div>
+    <div class="howrow"><div class="minipot"><i class="b"></i></div><span class="howarrow" aria-hidden="true">→</span><div class="minipot"><i class="a"></i><i class="b"></i></div><p id="how2"></p></div>
+    <p id="how3"></p>
+    <button id="bResume" type="button"></button>
+  </div>
+</div>
+<div id="shop" class="card" hidden><div class="sheet"><h3 id="shopTitle"></h3><div id="shopList"></div>
+  <button id="bRestore" type="button" data-store-backend="storekit" hidden></button>
+  <form id="codeForm" data-store-backend="code" hidden><input id="codeIn" autocomplete="off"><button id="bRedeem" type="button"></button><p id="codeMsg"></p></form>
+  <button id="shopX" class="alt" type="button"></button></div></div>
+<div id="adCard" class="card" hidden>
+  <div>
+    <h3 id="adT"></h3>
+    <p id="adP"></p>
+    <div class="actions">
+      <button id="adYes" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="lAdYes"></span></button>
+      <button id="adNo" class="alt" type="button"><span id="lAdNo"></span></button>
+    </div>
+  </div>
+</div>
+
+<div id="shopCard" class="card" hidden>
+  <div>
+    <h3 id="shT"></h3>
+    <ul id="shL"></ul>
+    <p id="shN"></p>
+    <button id="shX" class="alt" type="button"></button>
+  </div>
+</div>
+
+<script src="store/sunny-store.js"></script>
+<script src="store/catalog.js"></script>
+<script src="core.js"></script>
+<script src="levels.js"></script>
+<script src="levels-greenhouse.js"></script>
+<script src="progression.js"></script>
+<script>
+window.SS_STRINGS = {};
+window.SS_STRINGS_READY = fetch("strings-en.json").then(function (r) { return r.json(); }).then(function (d) { window.SS_STRINGS = d; }).catch(function () {});
+</script>
+<script src="sunny-analytics-config.js"></script>
+<script src="sunny-analytics.js"></script>
+<script src="i18n.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="hooks_sunnysort.js"></script>
+<script src="loader.js"></script>
+</body>
+</html>
