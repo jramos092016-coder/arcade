@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sunnysidestudios.github.io/arcade/sitemap.xml
+Sitemap: https://jramos092016-coder.github.io/arcade/sitemap.xml
