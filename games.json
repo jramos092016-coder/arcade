@@ -30,21 +30,19 @@
   ],
   "games": [
     {
-      "slug": "sprinkler-sunday",
-      "title": "Sprinkler Sunday",
-      "itch": "https://sunny-side-studios.itch.io/sprinkler-sunday",
-      "itchId": 5582238,
-      "cover": "img/sprinkler-sunday.png",
-      "pitch": "Place the flamingo, turn on the sprinklers, get the pie in the cooler.",
-      "pitchEs": "Coloca el flamenco, enciende los aspersores y lleva el pastel a la nevera.",
+      "slug": "save-the-flamingo",
+      "title": "Save the Flamingo",
+      "itch": "https://sunny-side-studios.itch.io/",
+      "cover": "img/save-the-flamingo.png",
+      "pitch": "Draw one line to shield a cute flamingo from sprinklers, bees, coconuts and a hungry gator. 40 levels.",
+      "pitchEs": "Dibuja una sola línea para proteger a un flamenco de aspersores, abejas, cocos y un caimán hambriento. 40 niveles.",
       "categories": [
         "families",
         "puzzle"
       ],
       "genre": "Puzzle",
-      "width": 960,
-      "height": 540,
-      "uploadId": 21324221
+      "width": 390,
+      "height": 844
     },
     {
       "slug": "gator-golf",
