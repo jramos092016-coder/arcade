@@ -179,7 +179,7 @@ var oFi12=P.fight;P.fight=function(){var s=this.ensure(),st=s.stage,r=oFi12.call
 Game.PET_UNLOCK_LV=15;Game.PET_TIER={common:20,uncommon:35,rare:50};Game.SPAWN={pet:'glimmerfox',hours:3,winOdds:0.05,hourOdds:0.05,shards:4};
 Game.PETS.push({id:'glimmerfox',name:'Glimmerfox',es:'Zorrito Destello',atk:6,hp:6,role:'Gold',perk:'Lucky Glint: +2% gold, +2% offline gold',p:{gold:.02,idleGold:.02},likes:'cleric',src:'Rare spawn (any island)'});
 var PQ={
- puddlepup:{tier:'common',region:0,title:'Defend the Pudding Wagon',es:'Defiende la Carreta de Pudín',steps:[['win',8,'Hold the meadow road: win 8 battles'],['stage',11,'Drive off King Slimeworth III'],['upgrade',5,'Patch the wagon: 5 upgrades']]},
+ puddlepup:{tier:'common',region:0,title:'Defend the Supply Wagon',es:'Defiende la Carreta de Pudín',steps:[['win',8,'Hold the meadow road: win 8 battles'],['stage',11,'Drive off King Slimeworth III'],['upgrade',5,'Patch the wagon: 5 upgrades']]},
  biscuit:{tier:'common',region:0,title:'The Crumb Trail',es:'El Rastro de Migas',steps:[['upgrade',3,'Bake for the trail: 3 upgrades'],['dungeon',1,'Follow the crumbs into a Daily Dungeon'],['win',15,'Chase the crumbs: win 15 battles']]},
  mossling:{tier:'common',region:1,title:'Mend the Old Grove',es:'Sana la Vieja Arboleda',steps:[['stage',15,'Reach the heart of Whisperwood (stage 15)'],['upgrade',10,'Tend the roots: 10 upgrades'],['stage',21,'Calm Grumbleroot the Ent']]},
  pumpkid:{tier:'uncommon',region:1,title:'Lanterns in the Woods',es:'Faroles en el Bosque',steps:[['stage',18,'Find the lost lantern (stage 18)'],['tower',2,'Light the old tower: climb 2 floors'],['win',20,'Guide it home: win 20 battles']]},
@@ -232,7 +232,7 @@ P.petName=function(id){var n=PS(this).names[id],d=Game.PETS.filter(function(x){r
 // fusion shards: also +1 per 6 wins at the level cap, so fusion lands ~20-24h
 var oFi14=P.fight;P.fight=function(){var r=oFi14.call(this);if(r.win&&this.s.fusionGate!==undefined&&this.s.lvl>=Game.EVO_CAP){var e=this.evo();e.cw=(e.cw||0)+1;if(e.cw%6===0)e.shards=(e.shards||0)+1}return r};
 var oOff14=P.offline;P.offline=function(now){var atCap=this.s.fusionGate!==undefined&&this.s.lvl>=Game.EVO_CAP,r=oOff14.call(this,now);if(atCap&&r.minutes>=60){var e=this.evo();e.shards=(e.shards||0)+Math.floor(r.minutes/60)}return r};
-// pets unlock: a welcome gift of 15 Puddlepup shards so the first pet comes fast
+// pets unlock: a welcome gift of 15 Slimepup shards so the first pet comes fast
 P.petWelcome=function(){var p=PS(this);if(p.mk.welcome||!this.petsUnlocked()||this.petsLegacy())return false;p.mk.welcome=1;this.addPetShards('puddlepup',15);return true};
 var oFi15=P.fight;P.fight=function(){var r=oFi15.call(this);if(this.petWelcome())r.petsOpen=true;return r};
 var oOff15=P.offline;P.offline=function(now){var r=oOff15.call(this,now);if(this.petWelcome())r.petsOpen=true;return r};

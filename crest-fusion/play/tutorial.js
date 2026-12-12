@@ -21,7 +21,7 @@ function ensure(){
   root.appendChild(bar);
   bar.querySelector('#cftutskip').onclick=function(e){e.stopPropagation();skip();};
   finger=document.createElement('div');finger.className='cftut-finger';finger.hidden=true;
-  finger.innerHTML='<svg viewBox="0 0 64 64" width="54" height="54"><path d="M18 8h10v28h-10z" fill="#ffe9a0" stroke="#2a1a5e" stroke-width="3"/><path d="M18 28c8 2 20 8 22 18 1 6-4 12-12 12H16c-6 0-10-4-10-10V36c0-4 4-8 8-8h4z" fill="#ffe9a0" stroke="#2a1a5e" stroke-width="3"/></svg>';
+  finger.innerHTML='<svg viewBox="0 0 64 64" width="42" height="42"><path d="M8 28h28l-8-10v6h28v8H28v6z" fill="#ffd54a" stroke="#2a1a5e" stroke-width="3"/></svg>';
   root.appendChild(finger);
   var pause=document.createElement('div');pause.id='cfpause';
   pause.innerHTML='<div class=box><h3 id=cfpauseTitle></h3><div class=howrow><svg width="54" height="40" viewBox="0 0 54 40"><rect x="4" y="6" width="18" height="28" rx="4" fill="#ffd54a"/><circle cx="36" cy="16" r="8" fill="#ffe9a0" stroke="#2a1a5e" stroke-width="2"/></svg><span id=how1></span></div><div class=howrow><svg width="54" height="40" viewBox="0 0 54 40"><circle cx="16" cy="22" r="10" fill="#c47a3a"/><circle cx="38" cy="22" r="10" fill="#ff8aa0"/></svg><span id=how2></span></div><div class=howrow><svg width="54" height="40" viewBox="0 0 54 40"><rect x="4" y="14" width="46" height="14" rx="7" fill="#ffd54a"/></svg><span id=how3></span></div><button type=button class=btn id=cfresume></button></div>';
@@ -56,8 +56,8 @@ function place(){
   try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
   b=el.getBoundingClientRect();
   finger.style.display='block';finger.classList.add('go');
-  finger.style.left=(b.left-a.left+b.width/2)+'px';
-  finger.style.top=(b.top-a.top+b.height/2)+'px';
+  finger.style.left=(b.right-a.left+2)+'px';
+  finger.style.top=(b.top-a.top+4)+'px';
 }
 function show(which){
   ensure();step=which;if(!t0)t0=Date.now();
@@ -70,7 +70,7 @@ function hideTut(){step=null;if(bar)bar.style.display='none';if(finger){finger.s
 function finish(kind){
   if(!step&&kind==='skip'){mark();return;}
   hideTut();mark();
-  if(window.SunnyAnalytics&&SunnyAnalytics.design)SunnyAnalytics.design(kind==='skip'?'tutorial:skip':'tutorial:complete');
+  if(window.SunnyAnalytics&&SunnyAnalytics.design)SunnyAnalytics.design(kind==='skip'?'tutorial_skip':'tutorial_complete');
   window.CFTutorial.elapsed=t0?Date.now()-t0:0;window.CFTutorial.done=kind;
   if(kind!=='skip')hint('tut.done');
 }

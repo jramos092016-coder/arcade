@@ -6,7 +6,7 @@ function E(s){s.cnt=s.cnt||{};s.pets=s.pets||{owned:{},main:null,sub:[],skins:[]
 P.sx=function(){return E(this.ensure())};
 P.count=function(k,n){var s=this.sx();s.cnt[k]=(s.cnt[k]||0)+(n||1)};
 // ---------- 1) Pets (Crestlings) ----------
-Game.PETS=[{id:'puddlepup',name:'Puddlepup',atk:4,hp:6,src:'Boss: Pudding Meadows (stage 10)',stage:10},{id:'mossling',name:'Mossling',atk:5,hp:5,src:'Boss stage 20',stage:20},{id:'frostfin',name:'Frostfin',atk:6,hp:4,src:'Boss stage 30',stage:30},{id:'sandwhisk',name:'Sandwhisker',atk:5,hp:6,src:'Shifting Dunes, stage 25',stage:25},
+Game.PETS=[{id:'puddlepup',name:'Slimepup',atk:4,hp:6,src:'Boss: Moonlit Wilds (stage 10)',stage:10},{id:'mossling',name:'Mossling',atk:5,hp:5,src:'Boss stage 20',stage:20},{id:'frostfin',name:'Frostfin',atk:6,hp:4,src:'Boss stage 30',stage:30},{id:'sandwhisk',name:'Sandwhisker',atk:5,hp:6,src:'Shifting Dunes, stage 25',stage:25},
  
  {id:'biscuit',name:'Biscuit',atk:4,hp:4,src:'First Daily Dungeon clear'},{id:'pumpkid',name:'Pumpkid',atk:5,hp:5,src:'Hollow Moon event'}];
 Game.PET_SKINS=['Ghost Sheet','Tiny Crown','Raincoat'];

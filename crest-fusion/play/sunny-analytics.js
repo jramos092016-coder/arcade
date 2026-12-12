@@ -35,9 +35,9 @@ function level(status,id,score){
     else GA.addProgressionEvent(st,'crest',String(id));
   });
 }
-function screen(name){withGA(function(ga){ga.GameAnalytics.addDesignEvent('quit:'+name);});}
+function screen(name){withGA(function(ga){ga.GameAnalytics.addDesignEvent('quit_'+String(name).replace(/:/g,'_'));});}
 function firstWin(ms){withGA(function(ga){ga.GameAnalytics.addDesignEvent('first_win_seconds',Math.round((ms||0)/1000));});}
-function design(name){withGA(function(ga){ga.GameAnalytics.addDesignEvent(String(name));});}
+function design(name){withGA(function(ga){ga.GameAnalytics.addDesignEvent(String(name).replace(/:/g,'_'));});}
 function setOptOut(on){
   try{if(root.localStorage)root.localStorage.setItem(KEY,on?'1':'0');}catch(e){}
   if(on&&root.gameanalytics&&root.gameanalytics.GameAnalytics.setEnabledEventSubmission)

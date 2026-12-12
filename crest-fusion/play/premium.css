@@ -1,0 +1,56 @@
+
+@font-face{font-family:Cinzel;src:url(pa/font/Cinzel.ttf) format('truetype');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Cinzel Decorative';src:url(pa/font/CinzelDecorative-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+body{font-family:Cinzel,Georgia,serif!important}
+#app{background:#07040e!important}
+.hud .pill{background:url(pa/ui/bar_frame.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;padding:7px 18px!important;color:#ffe9b0;text-shadow:0 0 8px rgba(255,190,80,.7),0 1px 0 #000;box-shadow:none!important;font-family:Cinzel,serif;font-weight:800}
+.tabs{background:linear-gradient(#1a1430,#0a0716)!important;border-top:0!important;border-image:url(pa/ui/panel_large.webp) 95 fill / 14px 14px 0 14px stretch;border-style:solid;border-width:14px 14px 0 14px;box-shadow:0 -6px 24px rgba(255,190,80,.18)}
+.tabs button{font-family:Cinzel,serif!important;color:#d9c9a0!important;letter-spacing:.03em;text-shadow:0 1px 0 #000}
+.tabs button.on{background:radial-gradient(ellipse at 50% 60%,rgba(255,206,90,.55),rgba(255,150,40,0) 70%)!important;color:#fff4cf!important;text-shadow:0 0 10px #ffb43a,0 0 2px #000}
+.card{background:linear-gradient(#141a3a,#0b0f26)!important;border-style:solid!important;border-width:10px!important;border-color:transparent!important;border-image:url(pa/ui/panel_large.webp) 95 fill / 12px stretch!important;border-radius:0!important;color:#efe6cc}
+.card b{color:#ffd56a!important;text-shadow:0 0 6px rgba(255,190,60,.6)}
+.btn{font-family:Cinzel,serif!important;background:none!important;border-style:solid!important;border-width:8px 16px!important;border-color:transparent!important;border-image:url(pa/ui/btn_blue_normal.webp) 75 140 fill / 9px 18px stretch!important;border-radius:0!important;color:#fff1c8!important;text-shadow:0 1px 0 #000,0 0 6px rgba(120,180,255,.6);font-weight:800}
+.btn:active{border-image-source:url(pa/ui/btn_blue_pressed.webp)!important}
+.btn.afford{filter:drop-shadow(0 0 6px rgba(255,200,80,.85))}
+h3{font-family:'Cinzel Decorative',Cinzel,serif!important;color:#ffe09a!important;text-shadow:0 0 10px rgba(255,170,60,.55),0 2px 0 #000;letter-spacing:.02em}
+#goalhud{top:46px!important;bottom:auto!important;left:16px!important;right:16px!important;background:url(pa/ui/bar_frame.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;padding:10px 26px 12px!important;overflow:hidden}
+#goalhud::before{content:"";position:absolute;left:22px;bottom:7px;height:5px;width:calc((100% - 44px) * var(--p,0));background:linear-gradient(90deg,#7dff9a,#2ad06a);box-shadow:0 0 8px #5dff8a;border-radius:3px;transition:width .3s}
+#goalhud b{font-family:Cinzel,serif!important;color:#ffe7a8!important}
+#goalhud span{font-family:Cinzel,serif!important;color:#fff!important;text-shadow:0 0 8px #ffb43a}
+#ribbon{font-family:Cinzel,serif!important;border-style:solid!important;border-width:10px 22px!important;border-color:transparent!important;border-image:url(pa/ui/btn_blue_normal.webp) 75 140 fill / 12px 26px stretch!important;background:none!important;border-radius:0!important;color:#fff1c8!important;box-shadow:none!important;filter:drop-shadow(0 0 8px rgba(255,190,80,.45))}
+#ribbon.ready{filter:drop-shadow(0 0 12px rgba(255,210,90,.95)) brightness(1.12);animation:pglow 1.4s ease-in-out infinite}
+@keyframes pglow{50%{filter:drop-shadow(0 0 20px rgba(255,220,110,1)) brightness(1.25)}}
+#lvlflash{font-family:'Cinzel Decorative',serif!important}
+.crest{background:url(pa/ui/slot.webp) center/100% 100% no-repeat,radial-gradient(circle at 50% 45%,#2a3a8a,#0a0c22)!important;border:0!important;border-radius:0!important;color:#ffe9a8!important;font-family:'Cinzel Decorative',serif!important;text-shadow:0 0 10px #ffb43a,0 1px 0 #000}
+#modal #mbox,.modal .box{border-style:solid;border-width:16px;border-color:transparent;border-image:url(pa/ui/panel_large.webp) 95 fill / 18px stretch;background:#0b0f26!important;border-radius:0!important}
+html body #app .tabs button.on{background:radial-gradient(ellipse at 50% 60%,rgba(255,206,90,.55),rgba(255,150,40,0) 70%)!important;color:#fff4cf!important;text-shadow:0 0 10px #ffb43a,0 0 2px #000}
+html body #pick{background:linear-gradient(rgba(6,4,14,.55),rgba(6,4,14,.92)),url(pa/bg/night.webp) center/cover no-repeat!important}
+html body #pick .hcard{background:url(pa/ui/slot.webp) center/100% 100% no-repeat,radial-gradient(circle at 50% 40%,#25306e,#0a0c22)!important;border:0!important;box-shadow:0 0 14px rgba(255,190,80,.25)!important;color:#efe6cc}
+html body #pick h1,html body #pick h2{font-family:'Cinzel Decorative',serif!important;color:#ffe09a!important;text-shadow:0 0 14px rgba(255,170,60,.7),0 2px 0 #000}
+html body #pick.gate{background:linear-gradient(rgba(6,4,14,.45),rgba(6,4,14,.9)),url(pa/bg/night.webp) center/cover no-repeat!important}
+html body #panel.panel{background:linear-gradient(rgba(12,10,30,.94),rgba(6,4,14,.98))!important}
+html body .duo{background:linear-gradient(#141a3a,#0b0f26)!important;border-style:solid!important;border-width:10px!important;border-color:transparent!important;border-image:url(pa/ui/panel_large.webp) 95 fill / 12px stretch!important;border-radius:0!important}
+html body #goalhud{padding:10px 40px 12px!important}
+html body #goalhud b{font-size:12px!important;letter-spacing:0!important}
+html body #pick .hcard small,html body #pick .hcard span,html body #pick .hcard p{font-family:Georgia,serif!important;letter-spacing:0!important;font-size:11px!important}
+html body #pick .hcard b{font-size:12px!important;letter-spacing:0!important}
+
+/* ---- v2.3.0 ---- */
+html body #cftutbar{top:auto!important;bottom:112px!important}
+html body #app .tabs button .nl{display:flex;flex-direction:column;align-items:center;line-height:1}
+html body #app .tabs button[data-n] .nl::before{content:"";display:block;width:46px;height:46px;margin:-26px auto 1px;background:center/contain no-repeat;filter:brightness(1.25) drop-shadow(0 0 7px rgba(255,190,80,.7)) drop-shadow(0 2px 2px #000);transition:transform .15s}
+html body #app .tabs button.on .nl::before{transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,214,90,.95)) drop-shadow(0 2px 2px #000)}
+html body #app .tabs button[data-n=hero] .nl::before{background-image:url(pa/icon/nav_hero.webp)}
+html body #app .tabs button[data-n=journal] .nl::before{background-image:url(pa/icon/nav_journal.webp)}
+html body #app .tabs button[data-n=home] .nl::before{background-image:url(pa/icon/nav_home.webp);width:54px;height:54px;margin-top:-32px}
+html body #app .tabs button[data-n=world] .nl::before{background-image:url(pa/icon/nav_world.webp)}
+html body #app .tabs button[data-n=pass] .nl::before{background-image:url(pa/icon/side_quests.webp)}
+#pside{position:absolute;left:4px;top:30%;z-index:6;display:none;flex-direction:column;gap:6px;pointer-events:auto}
+#pside .psb{width:56px;padding:0;border:0;background:none;color:#ffe9a8;font:700 9.5px Cinzel,serif;text-shadow:0 1px 2px #000,0 0 4px #000;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+#pside .psb img{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,rgba(40,20,10,.85) 55%,rgba(0,0,0,0) 72%);filter:drop-shadow(0 0 7px rgba(255,180,70,.75));animation:psglow 2.6s ease-in-out infinite}
+#pside .psb:nth-child(2) img{animation-delay:.6s}#pside .psb:nth-child(3) img{animation-delay:1.2s}#pside .psb:nth-child(4) img{animation-delay:1.8s}
+#pside .psb:active img{transform:scale(.92)}
+@keyframes psglow{50%{filter:drop-shadow(0 0 13px rgba(255,205,90,1))}}
+html body .crest .cgem{display:block;width:74%;height:auto;margin:2px auto 0;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,200,90,.6))}
+html body .crest small{display:block;font:700 9px Cinzel,serif;color:#ffe6a0;text-shadow:0 1px 2px #000}
+@media (min-aspect-ratio:5/4){#pside{top:24%;left:10px}#pside .psb{width:70px;font-size:11px}#pside .psb img{width:58px;height:58px}}

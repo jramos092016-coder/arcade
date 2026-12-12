@@ -66,13 +66,15 @@ h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#ffd54a;
   box-shadow:0 6px 0 #6a3e00, 0 0 0 4px rgba(255,255,255,.35), 0 0 28px rgba(255,213,74,.45);
 }
 .logotype{font:900 32px/1 system-ui;letter-spacing:.05em;text-shadow:0 4px 0 #2a1a5e, 0 0 16px rgba(255,213,74,.35)}
+#pick.gate .hcard{width:22%!important;margin:4px 1%!important;padding:8px 2px!important}
+#pick.gate .hcard img{width:64px!important;height:64px!important}
 #pick.gate .logotype{font-size:28px}
-#cfhelp{position:absolute;top:48px;right:8px;z-index:41;display:flex;gap:6px}
+#cfhelp{position:absolute;top:6px;right:6px;z-index:42;display:flex;gap:6px}
 #cfhelp button{min-width:44px;min-height:44px;border-radius:22px;border:2px solid #ffd54a;background:#2a1a5e;color:#ffd54a;font-weight:900;font-size:18px}
-#cftutbar{position:absolute;left:8px;right:108px;top:48px;z-index:40;display:none;align-items:center;gap:8px;background:#2a1a5e;border:3px solid #ffd54a;border-radius:14px;padding:6px 8px;font-weight:900}
+#cftutbar{position:absolute;left:8px;right:8px;top:auto;bottom:46%;z-index:40;display:none;align-items:center;gap:8px;background:#140c22ee;border:2px solid #e6c15a;border-radius:14px;padding:6px 8px;font-weight:900}
 #cftutbar button{min-height:44px;min-width:64px}
 .cftut-finger{position:absolute;z-index:39;width:54px;height:54px;pointer-events:none;filter:drop-shadow(0 3px 0 #0008)}
-@keyframes cftap{0%,100%{transform:translate(-18px,-46px)}50%{transform:translate(-18px,-34px)}}
+@keyframes cftap{0%,100%{transform:translate(6px,8px)}50%{transform:translate(0,2px)}}
 .cftut-finger.go{animation:cftap .7s ease-in-out infinite}
 #cfpause{position:absolute;inset:0;z-index:45;background:#000b;display:none;align-items:center;justify-content:center}
 #cfpause .box{background:#2c1f6b;border:3px solid #ffd54a;border-radius:18px;padding:14px;width:min(320px,92%);text-align:center}
@@ -106,7 +108,8 @@ h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#ffd54a;
   .duo b{font-size:15px}
   .mline{display:block;font-size:12px;font-weight:800;color:#ffe7a8}
 }
-.hcard img{object-fit:contain}
+.hcard{background:#1a1028 !important;color:#fff !important}
+.hcard img{object-fit:contain;background:radial-gradient(circle at 50% 40%, #4a3020, #12080e 72%);border-radius:12px;filter:drop-shadow(0 0 8px rgba(255,180,80,.55))}
 #modal .box{width:min(340px, calc(100% - 36px));max-height:min(78dvh, 640px);overflow:auto}
 .defeatcard{
   position:absolute;left:12px;right:12px;bottom:108px;z-index:4;
@@ -141,28 +144,3 @@ h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#ffd54a;
 
 .adrow{display:flex;gap:8px;margin-top:8px}
 .adrow .btn{flex:1;min-height:44px}
-
-/* 1.1.1 layout fixes: hero picker grid, help buttons in the HUD row, banner clear of them, ribbon out of the way */
-#pick.gate .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px;max-width:440px;margin:6px auto 0;box-sizing:border-box}
-#pick.gate .hcard{width:auto!important;margin:0!important;padding:8px 6px!important;border-radius:14px;background:#2c1f6b;color:#fff;border:3px solid #ffd54a;box-shadow:0 4px 0 #0006;text-align:center;box-sizing:border-box}
-#pick.gate .hcard img{width:56px!important;height:56px!important;margin:0 auto 2px!important;display:block}
-#pick.gate .hcard b{font-size:14px}
-#pick.gate .hcard small{font-size:11px;line-height:1.25;color:#e6dcff;font-weight:700}
-#cfhelp{top:4px;right:8px}
-#cfhelp button{min-width:44px;min-height:44px}
-#cftutbar{left:8px;right:8px;top:52px}
-@media (max-width:900px){
-  #pick.gate{max-height:68%!important}
-  .crestmark{width:52px;height:52px;margin:10px auto 4px;background-size:36px 36px,auto}
-  #pick.gate .logotype{font-size:24px}
-  #pick.gate .langhint{margin:4px auto}
-  #pick.gate .langfoot{margin:8px 0 6px}
-  .panel{order:1;padding-bottom:10px}
-  #app #ribbon{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;order:2;flex:none;margin:4px 6px}
-  .tabs{order:3}
-}
-@media (min-width:901px){
-  #pick.gate .heroes{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
-  #cfhelp{top:10px;right:12px}
-  #cftutbar{left:16px;right:auto;width:calc(100% * 1.4 / 2.22 - 32px);box-sizing:border-box}
-}
