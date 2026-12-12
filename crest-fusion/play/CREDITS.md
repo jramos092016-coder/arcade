@@ -31,6 +31,10 @@ Every image shipped in `assets/` was drawn for this game. None of them are a thi
 No Kenney or other CC0 pack is bundled. Code-drawn effects are original and unlicensed third-party art.
 
 
+## Boss art (2.9.3)
+King Slimeworth III, Grumbleroot the Ent, Pharaoh Crab and Oasis Warden (pa/boss/boss_*.webp): original painted art made for Crest Fusion by Sunny Side Studios / MOA Ramos Inc with an AI image generator, matched to the hero art style. Owned by MOA Ramos Inc.
+
+
 
 ## v2.2.0 premium art and audio pass (Dec 12, 2026)
 

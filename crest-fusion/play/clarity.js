@@ -32,7 +32,7 @@ function foeLv(st){return Math.max(1,Math.round(st*0.9));}
 root.CFL=function(w){if(w==='h')return heroName().toUpperCase()+'  ';return ((root.curE&&curE.boss)||bits(CFStage()).boss?CFT('BOSS'):CFT('WAVE'))+'  ';};
 function lvl(){return CFT('Lv');}
 function foeIcon(m,k){var d=META.foe&&META.foe[m]&&META.foe[m].idle;if(!d)return '';k=k||0.62;return '<i class=cffi style="background-image:url(pa/'+d.src+');background-size:'+(d.cols*d.w*k)+'px auto;width:'+(d.w*k)+'px;height:'+(d.h*k)+'px"></i>';}
-function bossArt(st,k){var ch=Math.floor((st-1)/10);if(ch%6===0&&META.boss){var d=META.boss.slimeking.idle;k=k||1;return '<i class=cffi style="background-image:url(pa/'+d.src+');background-size:'+(d.cols*d.w*k)+'px auto;width:'+(d.w*k)+'px;height:'+(d.h*k)+'px"></i>';}
+function bossArt(st,k){var ch=Math.floor((st-1)/10);var NBN=['slimeworth','grumbleroot','pharaoh_crab','oasis_warden'];if(ch<NBN.length)return '<img class=cfbimg src="pa/boss/boss_'+NBN[ch]+'.webp" alt="">';if(ch%6===0&&META.boss){var d=META.boss.slimeking.idle;k=k||1;return '<i class=cffi style="background-image:url(pa/'+d.src+');background-size:'+(d.cols*d.w*k)+'px auto;width:'+(d.w*k)+'px;height:'+(d.h*k)+'px"></i>';}
  var G=['terradaemon','quadrapen','fiellangue','aquapredateur','alraune'];return '<img class=cfbimg src="pa/boss/'+G[(ch-1)%G.length]+'.webp" alt="">';}
 function foesFor(st){var o=[];for(var k=0;k<3;k++){var m=MON[(k+Math.floor((st-1)/3))%4];if(o.indexOf(m)<0)o.push(m);}return o;}
 /* ---------- overlay helpers ---------- */
@@ -373,10 +373,10 @@ function reveal(id){root.cfPause=true;var app=$('app'),el=$('cfreveal');if(!el){
  $('cfrl').onclick=function(){el.style.display='none';root.cfPause=false;};$('cfrs').onclick=function(){el.style.display='none';root.cfPause=false;switchHero(id);};}
 /* ---------- gear ---------- */
 var SLI={weapon:'<path d="M5 19L17 7M14 4l6 6-3 1-4-4zM4 20l3-1-2-2z" fill="#dfe8f5" stroke="#243a5a" stroke-width="1.6"/>',armor:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="#9fb4d8" stroke="#243a5a" stroke-width="1.6"/>',charm:'<circle cx="12" cy="13" r="6" fill="#ffd65a" stroke="#6a4a00" stroke-width="1.6"/><path d="M9 4h6l-1 3h-4z" fill="#c98a2a"/><circle cx="12" cy="13" r="2.4" fill="#ff5a6a"/>'};
-function gi(sl,s){return '<svg viewBox="0 0 24 24" width="'+(s||30)+'" height="'+(s||30)+'">'+SLI[sl]+'</svg>';}
+root.CFGi=function(a,b){return gi(a,b);};function gi(sl,s){return '<svg viewBox="0 0 24 24" width="'+(s||30)+'" height="'+(s||30)+'">'+SLI[sl]+'</svg>';}
 function slotName(sl){return T(sl==='weapon'?'Weapon':sl==='armor'?'Armor':'Charm');}
 function dropCard(d){var app=$('app'),el=$('cfdrop');if(!el){el=document.createElement('div');el.id='cfdrop';app.appendChild(el);}var rr=g.gearRarity(d.id),nm=es()&&d.es?d.es:d.name;
- el.innerHTML='<div class=ic>'+gi(d.slot,44)+'</div><div><b>'+T('Gear drop!')+'</b><span style="color:'+rr.color+'">'+nm+'</span><small>'+T('ATK')+' +'+d.atk+' · '+T('HP')+' +'+d.hp+' · '+T('DEF')+' +'+d.def+'</small></div>';
+ el.innerHTML='<div class=ic>'+gi(d.slot,44)+'</div><div><b>'+T('Gear drop!')+'</b><span style="color:'+rr.color+'">'+nm+'</span><small>'+T('ATK')+' +'+d.atk+' · '+T('HP')+' +'+d.hp+' · '+T('DEF')+' +'+d.def+'</small></div>';root.CFLastDropH=el.innerHTML;root.CFLastDropT=Date.now();
  el.style.display='flex';el.classList.remove('in');void el.offsetWidth;el.classList.add('in');try{if(root.sfx)sfx('shimmer');}catch(e){}clearTimeout(el._t);el._t=setTimeout(function(){el.style.display='none';},4200);el.onclick=function(){el.style.display='none';};}
 function gearPanel(){try{if(tab!=='hero')return;var p=$('panel');if(!p||p.querySelector('.cfgear'))return;var gs=g.ensure(),h3=[].filter.call(p.querySelectorAll('h3'),function(x){return /^Gear \(/.test(x.textContent);})[0];
  var box=document.createElement('div');box.className='cfgear';var nm=(Game.MYTHIC[g.s.hero]||{}).name||'';
@@ -1006,7 +1006,7 @@ function repHtml(r){if(!r)return '';var ks=Object.keys(r.src).sort(function(a,b)
  return '<details class=v9rep'+(desk()?' open':'')+'><summary><span>Battle report</span><em>'+F(r.total)+' damage'+(r.rec&&r.rec.length?' · <b>New Record!</b>':'')+'</em></summary><small class=v9rs>'+E(nm)+' · '+r.turns+' turns · '+r.crits+' crits · '+r.breaks+' break'+(r.breaks===1?'':'s')+' · biggest hit '+F(r.big)+'</small>'+rows+(r.rec&&r.rec.length?'<div class=v9nr>New Record: '+E(r.rec.join(' · '))+'</div>':'')+'</details>';}
 function show(r){var stg=(r.enemy&&r.enemy.stage)||((g.s.stage||2)-1),ch=Math.floor((stg-1)/10)+1,el=$('cfvic');if(!el){el=document.createElement('div');el.id='cfvic';app().appendChild(el);}
  var rw=['<span>'+(root.IC?IC.coin:'')+' +'+F(r.enemy.gold||0)+' gold</span>'];if(r.gems)rw.push('<span>'+(root.IC?IC.gem:'')+' +'+r.gems+' gems</span>');if((g.s.crestBoard||[]).length<16)rw.push('<span><img src="pa/icon/crest_1.webp" alt=""> +1 crest</span>');if(r.levelUps)rw.push('<span>Level up!</span>');
- var gd='';try{var d=$('cfdrop');if(d&&d.innerHTML&&d.offsetWidth)gd='<div class=v9gd>'+d.innerHTML+'</div>';else if(r.drop&&r.drop.name)gd='<div class=v9gd><div><b>Gear drop!</b><span>'+E(r.drop.name)+'</span></div></div>';}catch(e){}
+ var gd='';try{var d=$('cfdrop');if(root.CFLastDropH&&Date.now()-(root.CFLastDropT||0)<15000)gd='<div class=v9gd>'+root.CFLastDropH+'</div>';else if(d&&d.innerHTML&&d.offsetWidth)gd='<div class=v9gd>'+d.innerHTML+'</div>';else if(r.drop&&r.drop.name){var dd=r.drop,col='';try{col=g.gearRarity(dd.id).color;}catch(e){}gd='<div class=v9gd><div class=ic>'+(root.CFGi?CFGi(dd.slot,44):'')+'</div><div><b>Gear drop!</b><span'+(col?' style="color:'+col+'"':'')+'>'+E(dd.name)+'</span><small>ATK +'+(dd.atk||0)+' · HP +'+(dd.hp||0)+' · DEF +'+(dd.def||0)+'</small></div></div>';}}catch(e){}
  var rep=root.CFLastReport&&CFLastReport();if(rep&&rep.stage!==stg)rep=null;if(root.CFRepShownNow)CFRepShownNow();
  var s=stars(),boss=(r.enemy&&r.enemy.name)||'Boss';
  el.innerHTML='<div class=v9c><small class=v9k>Victory · '+E(boss)+' defeated</small><h2 class=v9t>Chapter '+ch+' cleared!</h2><div class=v9st>'+st(s>=1)+st(s>=2)+st(s>=3)+'</div><div class=v9rw>'+rw.join('')+'</div>'+gd+repHtml(rep)+'<button type=button class="btn v9go">&#9654; Continue</button><small class=v9n>Next: Chapter '+(ch+1)+' · Stage 1</small></div>';
@@ -1017,4 +1017,27 @@ root.CFVicClose=close;
 var oTF=root.trackFight;root.trackFight=function(r){var boss=false;try{boss=!!(r&&r.win&&r.enemy&&r.enemy.boss&&g.s.picked&&!r.replay);var c8=g.s.cf8||{};if(c8.step>0&&c8.step<99)boss=false;}catch(e){}
  if(boss)root.CFVicOn=1;var res;try{res=oTF?oTF.apply(this,arguments):undefined;}catch(e){}
  if(boss)setTimeout(function(){try{show(r);}catch(e){root.CFVicOn=0;body.classList.remove('cfvic');}},450);return res;};
+})(window);
+
+/* 2.9.3 boss lead preset: one saved hero that takes over at boss stages, wave hero returns after */
+(function(root){
+var K='cf293lead';
+function get(){try{return JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){return {};}}
+function put(o){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+function nm(id){return (root.Game&&Game.MYTHIC&&Game.MYTHIC[id]&&Game.MYTHIC[id].name)||id;}
+function say(t){try{if(root.CFToast9)CFToast9(t);}catch(e){}}
+function owned(){return Object.keys((root.g&&g.s&&g.s.roster)||{}).filter(function(k){return root.Game&&Game.MYTHIC&&Game.MYTHIC[k];});}
+function apply(){try{if(!root.g||!g.s||!root.CFSwitchHero)return;var o=get();if(!o.b)return;var r=g.s.roster||{},st=g.s.stage||1,boss=st%10===0;
+ if(boss){if(g.s.hero!==o.b&&r[o.b]){o.w=g.s.hero;put(o);if(CFSwitchHero(o.b))say('Boss lead: '+nm(o.b)+' steps in for the boss');}}
+ else if(o.w&&o.w!==o.b&&g.s.hero===o.b&&r[o.w]){if(CFSwitchHero(o.w))say('Wave lead: '+nm(o.w)+' is back for the waves');}}catch(e){}}
+root.CFLeadGet=get;root.CFLeadApply=apply;
+root.CFLeadSet=function(id){var o=get();o.b=id||'';if(!id)o.w='';put(o);deco(true);};
+function rowHtml(){var o=get(),ids=owned(),cur=root.g&&g.s&&g.s.hero;var opt='<option value="">Off (same hero)</option>'+ids.map(function(k){return '<option value="'+k+'"'+(o.b===k?' selected':'')+'>'+nm(k)+'</option>';}).join('');
+ return '<b>Boss lead</b><select id=cf3lsel aria-label="Boss lead hero">'+opt+'</select><small>'+(o.b?nm(o.b)+' takes the lead at every boss stage (stage 10). '+nm(o.w&&g.s.hero===o.b?o.w:cur)+' fights the waves and comes back after the boss.':'Pick a hero to switch in automatically at boss stages.')+'</small>';}
+function deco(force){try{var hc=document.getElementById('cfheroes');if(hc&&hc.offsetWidth){var row=hc.querySelector('#cf3lead');var sel=row&&row.querySelector('select');if(!row||force||(sel&&sel.options.length-1!==owned().length)){var hd=hc.querySelector('.hd');if(!hd)return;if(!row){row=document.createElement('div');row.id='cf3lead';hd.parentNode.insertBefore(row,hd.nextSibling);}row.innerHTML=rowHtml();row.querySelector('select').onchange=function(e){e.stopPropagation();CFLeadSet(this.value);say(this.value?'Boss lead set: '+nm(this.value):'Boss lead off');};}
+  var o=get();hc.querySelectorAll('.cf3bl').forEach(function(x){x.remove();});}
+ var pa=document.getElementById('cfpath');if(pa&&getComputedStyle(pa).display!=='none'){var o2=get(),ln=pa.querySelector('.cf3pl');var txt=o2.b?'Boss lead: '+nm(o2.b)+' (switches in at stage 10)':'';if(!txt){if(ln)ln.remove();}else{if(!ln){ln=document.createElement('div');ln.className='cf3pl';var bx=pa.querySelector('.q9bh')||pa.firstElementChild;if(bx&&bx.parentNode)bx.parentNode.insertBefore(ln,bx.nextSibling);else pa.appendChild(ln);}if(ln.textContent!==txt)ln.textContent=txt;}}}catch(e){}}
+setInterval(function(){deco(false);},700);
+var ot=root.trackFight;if(typeof ot==='function'){root.trackFight=function(r){var v=ot.apply(this,arguments);setTimeout(apply,30);return v;};}
+setTimeout(apply,1500);
 })(window);

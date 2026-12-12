@@ -81,8 +81,8 @@ root.drawSwarm=function(cx,W,H,clock){
   syncSwarm();
   var dt=lastClock?Math.min(0.05,(clock-lastClock)/1000):0.016;lastClock=clock;
   var now=performance.now();
-  var SLN=[[.60,.63],[.84,.60],[.36,.62],[.48,.43],[.76,.43]],SLB=[[.32,.64],[.88,.62],[.42,.44]],BOSSP=[.62,.55];
-  var desk=root.VW&&root.VH&&root.VW/root.VH>1.25,SL=swarm.stage%10===0?SLB:SLN,rk=0,ord=[];
+  var SLN=[[.60,.63],[.84,.60],[.36,.62],[.48,.43],[.76,.43]],SLB=[[.34,.50],[.22,.42],[.36,.33]],SLBD=[[.37,.50],[.44,.41],[.48,.33]],BOSSP=[.72,.55];
+  var desk=root.VW&&root.VH&&root.VW/root.VH>1.25,SL=swarm.stage%10===0?(desk?SLBD:SLB):SLN,rk=0,ord=[];
   for(var q=0;q<swarm.length;q++){var t=swarm[q];
     if(t.dead){if(root.PFoeDead)root.PFoeDead(cx,t,W,H,now,q,swarm.stage);continue;}
     if(now<t.born+t.delay*1000)continue;
