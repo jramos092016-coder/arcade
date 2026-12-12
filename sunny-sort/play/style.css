@@ -230,7 +230,7 @@ body.cleared #c { animation: screenclear 700ms ease; }
 }
 body.view-title #bar,
 body:not(.view-garden) #bBack { display: none !important; }
-body.view-win #bar { z-index: 24; }
+body.view-win #bar { z-index: 6; }
 body.view-garden #bUndo,
 body.view-garden #bReset,
 body.view-garden #bHint,
@@ -306,7 +306,7 @@ button:focus-visible {
 .card {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -344,7 +344,17 @@ button:focus-visible {
 }
 .celebrate p { margin: 4px 0; font-weight: 600; }
 .celebrate .muted { color: var(--ink-soft); font-size: 14px; }
-#bNext { width: 100%; margin-top: 12px; font-size: 20px; padding: 13px 16px; }
+#bNext {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 56px;
+  font-size: 22px;
+  padding: 14px 18px;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
 #adP, #shN { font-size: 14px; color: var(--ink-soft); }
 #shL { text-align: left; padding-left: 18px; }
 .card h3 { margin: 4px 0 8px; font-size: 26px; color: #e06a32; }

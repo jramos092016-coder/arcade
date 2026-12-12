@@ -172,10 +172,10 @@
   function layout() {
     var n = tubes.length;
     var ins = insets();
-    var desktop = W >= 1000;
-    var edge = 20;
-    var availW = Math.max(120, Math.min(W - edge * 2, desktop ? 860 : W - edge * 2));
-    var availH = Math.max(100, H - ins.top - ins.bottom);
+    var wide = W >= 1000;
+    var edge = wide ? 48 : 20;
+    var availH = Math.max(160, H - ins.top - ins.bottom);
+    var availW = Math.max(160, W - edge * 2);
     var phone = W < 700;
     var best = null;
     var colStart = phone ? 2 : 3;
@@ -183,21 +183,26 @@
     for (var cols = colStart; cols <= colEnd; cols++) {
       var rows = Math.ceil(n / cols);
       if (rows > 6) continue;
-      var gapY = Math.round(Math.max(12, Math.min(18, availH * 0.02)));
-      var gapX = Math.round(Math.max(18, Math.min(28, availW * 0.03)));
-      var cellW = (availW - gapX * (cols - 1)) / cols;
+      var gapY = Math.round(Math.max(12, Math.min(wide ? 28 : 18, availH * 0.03)));
+      var gapX = Math.round(Math.max(18, Math.min(wide ? 36 : 24, availW * 0.015)));
       var cellH = (availH - gapY * (rows - 1)) / rows;
+      var cellW = (availW - gapX * (cols - 1)) / cols;
       var tw = cellW;
-      var th = cellH;
-      if (th > tw * 1.35) th = tw * 1.35;
+      var th = Math.min(cellH, tw * 1.35);
+      if (wide) {
+        tw = Math.min(cellW, Math.max(180, cellH / 1.05));
+        th = Math.min(cellH, tw * 1.25);
+      }
       if (tw < 48 || th < 40) continue;
+      var usedW = cols * tw + (cols - 1) * gapX;
+      if (usedW > availW + 1) continue;
       var usedH = rows * th + (rows - 1) * gapY;
-      var fill = usedH / Math.max(1, H);
-      var score = fill * tw;
-      if (phone && cols === 2) score += 2;
+      var score = usedH / Math.max(1, H);
+      if (phone && cols === 2) score += 0.2;
+      if (wide && rows > 1) score += 0.05;
       if (!best || score > best.score) best = { cols: cols, tw: tw, th: th, gapX: gapX, gapY: gapY, score: score };
     }
-    if (!best) best = { cols: Math.min(n, 2), tw: 120, th: 96, gapX: 10, gapY: 10 };
+    if (!best) best = { cols: Math.min(n, 2), tw: 120, th: 96, gapX: 18, gapY: 12 };
     var cols = best.cols, tw = best.tw, th = best.th, gapX = best.gapX, gapY = best.gapY;
     var rows = Math.ceil(n / cols);
     var usedH = rows * th + (rows - 1) * gapY;
@@ -207,7 +212,7 @@
       var r = Math.floor(i / cols), c = i % cols;
       var cnt = Math.min(cols, n - r * cols);
       var rowW = cnt * tw + (cnt - 1) * gapX;
-      var rowLeft = edge + Math.max(0, (availW - rowW) / 2);
+      var rowLeft = (W - rowW) / 2;
       P.push({
         x: rowLeft + tw / 2 + c * (tw + gapX),
         y: y0 + r * (th + gapY),
@@ -608,6 +613,7 @@
     $("winNew").hidden = true;
     $("winGarden").hidden = true;
     if ($("lNext")) $("lNext").textContent = line("next");
+    $("bNext").disabled = false;
     paintStars(n, !winSkip && !reduced());
     paintBouquet();
     if (!reduced()) {
@@ -622,7 +628,7 @@
     Portal.gameplayStop();
     won = true; anim = null; cardOn = false; winSkip = false; didPunch = false;
     winT0 = performance.now();
-    $("bNext").disabled = true;
+    $("bNext").disabled = false;
     if (chapter === "base") {
       var earned = starCount(hist.length, (L[S.lvl] && L[S.lvl].par) || hist.length);
       S.stars[S.lvl + 1] = Math.max(S.stars[S.lvl + 1] || 0, earned);
@@ -658,8 +664,8 @@
     save();
     var stars = starCount(hist.length, playingDaily ? dailyPar : ((L[S.lvl] && L[S.lvl].par) || hist.length));
     flyMs = (!playingDaily && lastFresh && !reduced()) ? 500 : 0;
-    cardAt = flyMs + (flyMs ? 180 : 0);
-    readyAt = Math.max(400, cardAt + Math.max(0, stars - 1) * 180 + (reduced() ? 0 : 260));
+    cardAt = 0;
+    readyAt = 0;
     if (flyMs) {
       var P = layout();
       var src = P[0];
@@ -823,6 +829,7 @@
           if (C.bloom(tubes, hidden)) SFX.bloom();
           if (C.solved([tubes[i]]) && tubes[i].length) beginBloom(i, color, performance.now());
           if (levelClear) winAfter = performance.now() + 80;
+          kick();
         } else {
           if (C.bloom(tubes, hidden)) setTimeout(SFX.bloom, 180);
           startPour(from, i, n, color, fromHidden, levelClear);
