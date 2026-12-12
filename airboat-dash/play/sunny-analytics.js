@@ -7,6 +7,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
   "use strict";
 
+  function gaSafe(v) { return String(v).replace(/[^A-Za-z0-9 _\-\.\(\)!\?]/g, "_").slice(0, 64); }
   var OPT = "ad_stats_off";
   var queue = [];
   var loading = false;
@@ -88,7 +89,7 @@
   function progression(status, id, score) {
     enqueue(function (GA, S) {
       var name = status === "complete" ? S.Complete : status === "fail" ? S.Fail : S.Start;
-      var step = String(id || "run");
+      var step = gaSafe(id || "run");
       if (typeof score === "number") GA.addProgressionEvent(name, "run", step, undefined, score);
       else GA.addProgressionEvent(name, "run", step);
     });

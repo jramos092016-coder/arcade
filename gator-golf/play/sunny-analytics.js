@@ -1,5 +1,6 @@
 /* No-op until analytics-config.js has a game key and a secret. Then it loads the bundled SDK. */
 (function (root) {
+  function gaSafe(v){return String(v).replace(/[^A-Za-z0-9 _\-\.\(\)!\?]/g,"_").slice(0,64);}
   var booted = null;
   var optedOut = false;
 
@@ -51,8 +52,8 @@
         var map = { start: S.Start, complete: S.Complete, fail: S.Fail };
         var st = map[status];
         if (!st) return;
-        if (status === "complete" && score != null) GA.addProgressionEvent(st, "gator", String(id), undefined, score);
-        else GA.addProgressionEvent(st, "gator", String(id));
+        if (status === "complete" && score != null) GA.addProgressionEvent(st, "gator", gaSafe(id), undefined, score);
+        else GA.addProgressionEvent(st, "gator", gaSafe(id));
       });
     },
     screen: function (name) {

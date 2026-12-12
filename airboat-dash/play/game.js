@@ -2622,7 +2622,7 @@
     funnel.runs = funnel.runs.slice(-40);
     saveStore();
     if (window.SunnyAnalytics) {
-      SunnyAnalytics.level("fail", "crash:" + cause, meters);
+      SunnyAnalytics.level("fail", "crash_" + cause, meters);
       SunnyAnalytics.run(meters, cause, seconds);
     }
     noiseBurst(0.34, 480, 0.1);

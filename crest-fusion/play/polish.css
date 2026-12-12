@@ -66,8 +66,6 @@ h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#ffd54a;
   box-shadow:0 6px 0 #6a3e00, 0 0 0 4px rgba(255,255,255,.35), 0 0 28px rgba(255,213,74,.45);
 }
 .logotype{font:900 32px/1 system-ui;letter-spacing:.05em;text-shadow:0 4px 0 #2a1a5e, 0 0 16px rgba(255,213,74,.35)}
-#pick.gate .hcard{width:22%!important;margin:4px 1%!important;padding:8px 2px!important}
-#pick.gate .hcard img{width:64px!important;height:64px!important}
 #pick.gate .logotype{font-size:28px}
 #cfhelp{position:absolute;top:48px;right:8px;z-index:41;display:flex;gap:6px}
 #cfhelp button{min-width:44px;min-height:44px;border-radius:22px;border:2px solid #ffd54a;background:#2a1a5e;color:#ffd54a;font-weight:900;font-size:18px}
@@ -143,3 +141,28 @@ h3::before{content:"";width:9px;height:9px;border-radius:3px;background:#ffd54a;
 
 .adrow{display:flex;gap:8px;margin-top:8px}
 .adrow .btn{flex:1;min-height:44px}
+
+/* 1.1.1 layout fixes: hero picker grid, help buttons in the HUD row, banner clear of them, ribbon out of the way */
+#pick.gate .heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px;max-width:440px;margin:6px auto 0;box-sizing:border-box}
+#pick.gate .hcard{width:auto!important;margin:0!important;padding:8px 6px!important;border-radius:14px;background:#2c1f6b;color:#fff;border:3px solid #ffd54a;box-shadow:0 4px 0 #0006;text-align:center;box-sizing:border-box}
+#pick.gate .hcard img{width:56px!important;height:56px!important;margin:0 auto 2px!important;display:block}
+#pick.gate .hcard b{font-size:14px}
+#pick.gate .hcard small{font-size:11px;line-height:1.25;color:#e6dcff;font-weight:700}
+#cfhelp{top:4px;right:8px}
+#cfhelp button{min-width:44px;min-height:44px}
+#cftutbar{left:8px;right:8px;top:52px}
+@media (max-width:900px){
+  #pick.gate{max-height:68%!important}
+  .crestmark{width:52px;height:52px;margin:10px auto 4px;background-size:36px 36px,auto}
+  #pick.gate .logotype{font-size:24px}
+  #pick.gate .langhint{margin:4px auto}
+  #pick.gate .langfoot{margin:8px 0 6px}
+  .panel{order:1;padding-bottom:10px}
+  #app #ribbon{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;order:2;flex:none;margin:4px 6px}
+  .tabs{order:3}
+}
+@media (min-width:901px){
+  #pick.gate .heroes{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
+  #cfhelp{top:10px;right:12px}
+  #cftutbar{left:16px;right:auto;width:calc(100% * 1.4 / 2.22 - 32px);box-sizing:border-box}
+}

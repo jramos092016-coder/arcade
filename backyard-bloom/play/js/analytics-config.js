@@ -2,6 +2,6 @@
 export const ANALYTICS = {
   gameKey: "",
   secretKey: "",
-  build: "1.2.0",
+  build: "1.2.1",
   sdkUrl: "js/vendor/GameAnalytics.min.js",
 };

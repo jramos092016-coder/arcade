@@ -230,9 +230,9 @@ function load(i, opts) {
 function levelId() {
   if (!st) return "none";
   const n = st.i + 1;
-  if (st.daily) return "daily:" + n;
-  if (st.course === "cove") return "cove:" + n;
-  return "hole:" + n;
+  if (st.daily) return "daily_" + n;
+  if (st.course === "cove") return "cove_" + n;
+  return "hole_" + n;
 }
 function markInput() { if (!t0) t0 = performance.now(); }
 let t0 = 0;

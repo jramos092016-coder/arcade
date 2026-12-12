@@ -375,8 +375,17 @@ function isRaining() {
   return m >= 70 && m < 88;
 }
 
+function placeToast() {
+  /* Keep the toast just above the dock, whatever height the dock has on this screen. */
+  const dock = document.getElementById("dock");
+  const app = els.toast.offsetParent || document.getElementById("app");
+  if (!dock || !app || window.matchMedia("(min-width: 980px) and (min-height: 560px)").matches) { els.toast.style.bottom = ""; return; }
+  const gap = app.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
+  if (gap > 0) els.toast.style.bottom = Math.round(gap + 10) + "px";
+}
 function toast(msg) {
   els.toast.textContent = msg;
+  placeToast();
   els.toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2400);

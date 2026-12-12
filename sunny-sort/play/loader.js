@@ -13,11 +13,11 @@
       var reduce = document.documentElement.classList.contains("reduce");
       setTimeout(function () {
         if (!el) return;
-        el.style.opacity = "0";
-        setTimeout(function () {
-          if (el.parentNode) el.remove();
-          if (window.onPortalReady) window.onPortalReady();
-        }, reduce ? 0 : 280);
+        /* Remove it in one step. A fade on a busy slow load left the splash text showing through the Play button. */
+        el.style.transition = "none";
+        el.style.display = "none";
+        if (el.parentNode) el.remove();
+        if (window.onPortalReady) window.onPortalReady();
       }, reduce ? 0 : 160);
     });
   });

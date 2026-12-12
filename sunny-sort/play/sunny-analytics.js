@@ -1,6 +1,6 @@
 /* SunnyAnalytics. No network and no SDK until sunny-analytics-config.js has both keys. */
 (function (root) {
-  var cfg = root.SUNNY_ANALYTICS_CONFIG || { gameKey: "", secretKey: "", build: "5" };
+  var cfg = root.SUNNY_ANALYTICS_CONFIG || { gameKey: "", secretKey: "", build: "6" };
   var off = false;
   try { off = root.localStorage && root.localStorage.sunnyAnalyticsOff === "1"; } catch (e) {}
   var booted = null;
